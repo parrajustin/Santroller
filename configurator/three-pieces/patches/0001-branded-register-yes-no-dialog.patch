@@ -1,0 +1,32 @@
+diff --git a/Branded/Views/BrandedMainWindow.axaml.cs b/Branded/Views/BrandedMainWindow.axaml.cs
+index f534d468..49b7ba38 100644
+--- a/Branded/Views/BrandedMainWindow.axaml.cs
++++ b/Branded/Views/BrandedMainWindow.axaml.cs
+@@ -16,6 +16,9 @@ public partial class BrandedMainWindow : ReactiveWindow<BrandedMainWindowViewMod
+         this.WhenActivated(disposables =>
+         {
+             ViewModel!.ShowInformationDialog.RegisterHandler(DoShowInformationDialogAsync).DisposeWith(disposables);
++            // Upstream never registers this handler in the branded window, so the Linux udev-rules
++            // (and Windows driver) install prompt in MainWindowViewModel.InstallDependenciesAsync throws.
++            ViewModel!.ShowYesNoDialog.RegisterHandler(DoShowYesNoDialogAsync).DisposeWith(disposables);
+             ViewModel!.Begin(false).DisposeWith(disposables);
+         });
+         InitializeComponent();
+@@ -33,4 +36,16 @@ public partial class BrandedMainWindow : ReactiveWindow<BrandedMainWindowViewMod
+         interaction.SetOutput(model);
+     }
+ 
++    private async Task DoShowYesNoDialogAsync(
++        IInteractionContext<(string yesText, string noText, string text), AreYouSureWindowViewModel> interaction)
++    {
++        var model = new AreYouSureWindowViewModel(ViewModel!.AccentedButtonTextColor, interaction.Input.yesText,
++            interaction.Input.noText, interaction.Input.text);
++        var dialog = new AreYouSureWindow
++        {
++            DataContext = model
++        };
++        await dialog.ShowDialog<AreYouSureWindowViewModel?>((Window) VisualRoot!);
++        interaction.SetOutput(model);
++    }
+ }
+\ No newline at end of file
