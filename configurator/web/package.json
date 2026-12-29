@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "presets": "vite-node scripts/build-presets.ts",
+    "firmware": "node scripts/copy-firmware.mjs"
   },
   "dependencies": {
     "protobufjs": "^7.6.6"
@@ -15,6 +17,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/w3c-web-hid": "^1.0.7",
+    "@types/w3c-web-usb": "^1.0.14",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"

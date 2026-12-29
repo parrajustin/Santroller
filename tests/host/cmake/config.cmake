@@ -15,6 +15,7 @@ add_executable(config_tests
   ${CMAKE_CURRENT_SOURCE_DIR}/config/aux_config_test.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/config/nanopb_oneof_test.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/config/configurator_fixture_test.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/config/three_pieces_presets_test.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/config/profile_opts_test.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/config/subtype_numbering_test.cpp
 )

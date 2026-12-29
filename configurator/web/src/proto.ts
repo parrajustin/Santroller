@@ -16,7 +16,7 @@ function buildRoot(): protobuf.Root {
   const root = new protobuf.Root();
   for (const source of SOURCES) {
     // keepCase: field names exactly as in the .proto (deviceName, configChunkSize, ...)
-    protobuf.parse(source, root, { keepCase: true });
+    protobuf.parse(source, root, { keepCase: true, alternateCommentMode: true });
   }
   root.resolveAll();
   return root;

@@ -1,0 +1,5521 @@
+[
+ {
+  "section": "Polybar Micro",
+  "product": "Polybar Micro - USK",
+  "board": "USK",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": true,
+   "Variant": "Polybar Micro - USK",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 7,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Type": "AccelX",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Micro",
+  "product": "Polybar Micro - Pi Pico",
+  "board": "Pi Pico",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": true,
+   "Variant": "Polybar Micro - Pi Pico",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 7,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 13,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Type": "AccelY",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Micro",
+  "product": "Polybar Micro - KB2040",
+  "board": "KB2040",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Micro - KB2040",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 9,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 4,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 5,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 28,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Type": "AccelY",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 29,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Micro",
+  "product": "Polybar Micro - Handwire",
+  "board": "Handwire",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "None",
+   "LedMosi": 0,
+   "LedSck": 0,
+   "LedCount": 1,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Micro - Handwire",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 15,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Green",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 14,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Red",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 13,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Yellow",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Blue",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Orange",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumDown",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Start",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 22,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Back",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 10,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child1": {
+      "Pin": 22,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Child2": {
+      "Pin": 17,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "kind": "MacroInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child1": {
+      "Pin": 22,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Child2": {
+      "Pin": 18,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "kind": "MacroInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Mini",
+  "product": "Polybar Mini - USK",
+  "board": "USK",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": true,
+   "Variant": "Polybar Mini - USK",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 7,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Type": "AccelX",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 27,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 16383,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Mini",
+  "product": "Polybar Mini - Pi Pico",
+  "board": "Pi Pico",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": true,
+   "Variant": "Polybar Mini - Pi Pico",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 7,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 13,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Type": "AccelY",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 27,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 16383,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Mini",
+  "product": "Polybar Mini - KB2040",
+  "board": "KB2040",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Mini - KB2040",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 9,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 4,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 5,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 29,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Type": "AccelY",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 29,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 2,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 28,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 16383,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Mini",
+  "product": "Polybar Mini - Legacy KB2040",
+  "board": "Legacy KB2040",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Mini - Legacy KB2040",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 9,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 4,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 5,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 7,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 2,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 28,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 12767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Mini",
+  "product": "Polybar Mini - Handwire",
+  "board": "Handwire",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "None",
+   "LedMosi": 0,
+   "LedSck": 0,
+   "LedCount": 1,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Mini - Handwire",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 15,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Green",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 14,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Red",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 13,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Yellow",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Blue",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Orange",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumDown",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Start",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 22,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Back",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 10,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 16,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 65535,
+     "Trigger": true,
+     "Type": "Trigger",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 65535,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child1": {
+      "Pin": 22,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Child2": {
+      "Pin": 17,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "kind": "MacroInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child1": {
+      "Pin": 22,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Child2": {
+      "Pin": 18,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "kind": "MacroInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Max",
+  "product": "Polybar Max - USK",
+  "board": "USK",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": true,
+   "Variant": "Polybar Max - USK",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 7,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Type": "AccelX",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 27,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 65535,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 16383,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Max",
+  "product": "Polybar Max - Pi Pico",
+  "board": "Pi Pico",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": true,
+   "Variant": "Polybar Max - Pi Pico",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 7,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 13,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Type": "AccelY",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 27,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 26,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 16383,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Max",
+  "product": "Polybar Max - KB2040",
+  "board": "KB2040",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": true,
+   "AccelSda": 0,
+   "AccelScl": 1,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Max - KB2040",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 9,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 4,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 5,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 29,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Type": "AccelY",
+     "kind": "AccelInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": -32768,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 29,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": false,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 2,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 28,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 16383,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Max",
+  "product": "Polybar Max - Legacy KB2040",
+  "board": "Legacy KB2040",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 3,
+   "LedSck": 6,
+   "LedCount": 9,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Max - Legacy KB2040",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 26,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278255360,
+    "Type": "Green",
+    "LedIndex": [
+     5
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294901760,
+    "Type": "Red",
+    "LedIndex": [
+     6
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 20,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294967040,
+    "Type": "Yellow",
+    "LedIndex": [
+     7
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 19,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4278190335,
+    "Type": "Blue",
+    "LedIndex": [
+     8
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294933760,
+    "Type": "Orange",
+    "LedIndex": [
+     9
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 8,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "StrumUp",
+    "LedIndex": [
+     4
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 9,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "StrumDown",
+    "LedIndex": [
+     3
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 4,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Start",
+    "LedIndex": [
+     1
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 5,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Back",
+    "LedIndex": [
+     2
+    ],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 7,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyHigh",
+     "Threshold": 11233,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 27,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 10767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 2,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Guide",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 28,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 12767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polybar Max",
+  "product": "Polybar Max - Handwire",
+  "board": "Handwire",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "None",
+   "LedMosi": 0,
+   "LedSck": 0,
+   "LedCount": 1,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": -1,
+   "IsBluetoothTx": false,
+   "Variant": "Polybar Max - Handwire",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 15,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Green",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 14,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Red",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 13,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Yellow",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Blue",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Orange",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 17,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumUp",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 18,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "StrumDown",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 21,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Start",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 22,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Back",
+    "LedIndex": [],
+    "Debounce": 1,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 10,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 32767,
+     "Trigger": false,
+     "Type": "Tilt",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 32767,
+    "Deadzone": 0,
+    "Type": "Tilt",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 16,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "On": 65535,
+     "Trigger": true,
+     "Type": "Trigger",
+     "kind": "DigitalToAnalog"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "LedIndex": [],
+    "Min": 0,
+    "Max": 65535,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Input": {
+     "Child1": {
+      "Pin": 22,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Child2": {
+      "Pin": 17,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "kind": "MacroInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadLeft",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Child1": {
+      "Pin": 22,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Child2": {
+      "Pin": 18,
+      "PinMode": "PullUp",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "kind": "MacroInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "DpadRight",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "Type": "Fnf",
+    "Enabled": true,
+    "kind": "EmulationMode"
+   }
+  ]
+ },
+ {
+  "section": "Polypedal",
+  "product": "Polypedal - Whammy",
+  "board": "Whammy",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 7,
+   "LedSck": 6,
+   "LedCount": 4,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": 2,
+   "IsBluetoothTx": false,
+   "Variant": "Polypedal - Whammy",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Green",
+    "LedIndex": [
+     3,
+     4
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Red",
+    "LedIndex": [
+     2,
+     1
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Start",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Input": {
+     "Pin": 28,
+     "PinMode": "Analog",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "LedIndex": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Min": 0,
+    "Max": 0,
+    "Deadzone": 0,
+    "Type": "Whammy",
+    "Invert": false,
+    "PickupSelectorNotch1": 0,
+    "PickupSelectorNotch2": 0,
+    "PickupSelectorNotch3": 0,
+    "PickupSelectorNotch4": 0,
+    "PickupSelectorNotch5": 0,
+    "Enabled": true,
+    "kind": "GuitarAxis"
+   },
+   {
+    "Outputs": [
+     {
+      "Input": {
+       "Type": "Start",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Start",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Back",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Back",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Guide",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Guide",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Capture",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Capture",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadLeft",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "DpadLeft",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadRight",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "DpadRight",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Green",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Green",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Red",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Red",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Yellow",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Yellow",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Blue",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Blue",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Orange",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Orange",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadUp",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "StrumUp",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadDown",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "StrumDown",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Tilt",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": -32768,
+      "Max": 32767,
+      "Deadzone": 0,
+      "Type": "Tilt",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     },
+     {
+      "Input": {
+       "Type": "Whammy",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": 0,
+      "Max": 65535,
+      "Deadzone": 0,
+      "Type": "Whammy",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     },
+     {
+      "Input": {
+       "Type": "Slider",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": 0,
+      "Max": 65535,
+      "Deadzone": 0,
+      "Type": "Slider",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     }
+    ],
+    "kind": "CombinedUsbHostOutput"
+   }
+  ]
+ },
+ {
+  "section": "Polypedal",
+  "product": "Polypedal - Star Power (Pole+)",
+  "board": "Star Power (Pole+)",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 7,
+   "LedSck": 6,
+   "LedCount": 4,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": 2,
+   "IsBluetoothTx": false,
+   "Variant": "Polypedal - Star Power (Pole+)",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Green",
+    "LedIndex": [
+     3,
+     4
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Red",
+    "LedIndex": [
+     2,
+     1
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Start",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Outputs": [
+     {
+      "Input": {
+       "Type": "Start",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Start",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Back",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Back",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Guide",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Guide",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Capture",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Capture",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadLeft",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "DpadLeft",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadRight",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "DpadRight",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Green",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Green",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Red",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Red",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Yellow",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Yellow",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Blue",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Blue",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Orange",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Orange",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadUp",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "StrumUp",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadDown",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "StrumDown",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Tilt",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": -32768,
+      "Max": 32767,
+      "Deadzone": 0,
+      "Type": "Tilt",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     },
+     {
+      "Input": {
+       "Type": "Whammy",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": 0,
+      "Max": 65535,
+      "Deadzone": 0,
+      "Type": "Whammy",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     },
+     {
+      "Input": {
+       "Type": "Slider",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": 0,
+      "Max": 65535,
+      "Deadzone": 0,
+      "Type": "Slider",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     }
+    ],
+    "kind": "CombinedUsbHostOutput"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 28,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "Trigger",
+     "Threshold": 26000,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "Type": "Back",
+    "LedIndex": [
+     1,
+     3,
+     2,
+     4
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   }
+  ]
+ },
+ {
+  "section": "Polypedal",
+  "product": "Polypedal - Star Power (Pole-)",
+  "board": "Star Power (Pole-)",
+  "settings": {
+   "DeviceType": "GuitarHeroGuitar",
+   "XInputOnWindows": true,
+   "LedType": "Apa102Bgr",
+   "LedMosi": 7,
+   "LedSck": 6,
+   "LedCount": 4,
+   "LedBrightnessOn": 31,
+   "LedBrightnessOff": 31,
+   "Debounce": 10,
+   "HasAccel": false,
+   "AccelSda": 0,
+   "AccelScl": 0,
+   "UsbHostDp": 2,
+   "IsBluetoothTx": false,
+   "Variant": "Polypedal - Star Power (Pole-)",
+   "Ps3OnRpcs3": true,
+   "AdxlFilter": 0.05
+  },
+  "bindings": [
+   {
+    "Input": {
+     "Pin": 11,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278255615,
+    "LedOff": 4294902015,
+    "Type": "Green",
+    "LedIndex": [
+     3,
+     4
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 10,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4294902015,
+    "LedOff": 4278255615,
+    "Type": "Red",
+    "LedIndex": [
+     2,
+     1
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "GuitarButton"
+   },
+   {
+    "Input": {
+     "Pin": 12,
+     "PinMode": "PullUp",
+     "Inverted": false,
+     "kind": "DirectInput"
+    },
+    "LedOn": 4278190080,
+    "LedOff": 4278190080,
+    "Type": "Start",
+    "LedIndex": [],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   },
+   {
+    "Outputs": [
+     {
+      "Input": {
+       "Type": "Start",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Start",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Back",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Back",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Guide",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Guide",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Capture",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Capture",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadLeft",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "DpadLeft",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadRight",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "DpadRight",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "ControllerButton"
+     },
+     {
+      "Input": {
+       "Type": "Green",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Green",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Red",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Red",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Yellow",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Yellow",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Blue",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Blue",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Orange",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "Orange",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadUp",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "StrumUp",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "DpadDown",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "Type": "StrumDown",
+      "LedIndex": [],
+      "Debounce": 5,
+      "Enabled": true,
+      "kind": "GuitarButton"
+     },
+     {
+      "Input": {
+       "Type": "Tilt",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": -32768,
+      "Max": 32767,
+      "Deadzone": 0,
+      "Type": "Tilt",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     },
+     {
+      "Input": {
+       "Type": "Whammy",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": 0,
+      "Max": 65535,
+      "Deadzone": 0,
+      "Type": "Whammy",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     },
+     {
+      "Input": {
+       "Type": "Slider",
+       "Combined": true,
+       "Key": "A",
+       "MouseButtonType": "Left",
+       "MouseAxisType": "X",
+       "kind": "UsbHostInput"
+      },
+      "LedOn": 4278190080,
+      "LedOff": 4278190080,
+      "LedIndex": [],
+      "Min": 0,
+      "Max": 65535,
+      "Deadzone": 0,
+      "Type": "Slider",
+      "Invert": false,
+      "PickupSelectorNotch1": 0,
+      "PickupSelectorNotch2": 0,
+      "PickupSelectorNotch3": 0,
+      "PickupSelectorNotch4": 0,
+      "PickupSelectorNotch5": 0,
+      "Enabled": true,
+      "kind": "GuitarAxis"
+     }
+    ],
+    "kind": "CombinedUsbHostOutput"
+   },
+   {
+    "Input": {
+     "Child": {
+      "Pin": 28,
+      "PinMode": "Analog",
+      "Inverted": false,
+      "kind": "DirectInput"
+     },
+     "Type": "JoyLow",
+     "Threshold": 2767,
+     "kind": "AnalogToDigital"
+    },
+    "LedOn": 4278255360,
+    "LedOff": 4278190080,
+    "Type": "Back",
+    "LedIndex": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Debounce": 5,
+    "Enabled": true,
+    "kind": "ControllerButton"
+   }
+  ]
+ }
+]

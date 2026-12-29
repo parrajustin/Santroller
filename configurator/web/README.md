@@ -1,64 +1,150 @@
 # Web configurator
 
-A browser configurator for this repo's firmware (the CMake/protobuf firmware line). It is branded as
-the Three Pieces Configurator by default. It talks to the controller over WebHID, so it runs in
-Chrome or Edge with nothing to install.
+A browser configurator for this repo's firmware (the CMake/protobuf firmware line), branded as the Three
+Pieces Configurator by default. It replaces the old v10.5.x Three Pieces Configurator (see `../three-pieces`):
+it sets controllers up as the same 17 products, installs the firmware, and edits everything the firmware can
+be configured with. It talks to controllers over WebHID (and WebUSB for old-firmware controllers), so it runs
+in Chrome or Edge with nothing to install.
+
+## Try it
+
+Run these from the repo root. Use Chrome or Edge; Firefox and Safari don't have WebHID.
+
+### 1. Without a controller
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173  (add ?demo to use a simulated controller)
-npm test           # protocol, rename and fixture tests
-npm run build      # static site in dist/, host it anywhere served over https
+npm --prefix configurator/web install && npm --prefix configurator/web run dev
+```
+
+Open <http://localhost:5173/?demo> and click **Connect controller**. You get a simulated Polybar Mini
+(KB2040) with moving inputs, so live view, calibration, LED colours, editing, saving and the firmware update
+all work. <http://localhost:5173/?demo=blank> simulates a controller with nothing set up yet.
+
+### 2. Build the firmware into the configurator
+
+"Erase and Configure" and firmware updates use the firmware built from this repo. Build it (needs
+`cmake`, `ninja`, `python3` and `arm-none-eabi-gcc`; CMake downloads the Pico SDK):
+
+```bash
+git submodule update --init --recursive
+```
+
+```bash
+cmake -S . -B build-fw -G Ninja -DPICO_BOARD=pico_w_compat && cmake --build build-fw
+```
+
+```bash
+npm --prefix configurator/web run firmware
+```
+
+The last step copies `build-fw/santroller_fota.uf2` (bootloader, firmware and radio firmware) and
+`santroller_fota_image.bin` (the OTA image) into `public/firmware/` with a manifest of their version and
+flash layout. `pico_w_compat` is the generic RP2040 build every Three Pieces board (Pi Pico / Pico W, KB2040,
+USK, handwired) uses.
+
+No toolchain? With Docker, the same build runs in a container:
+
+```bash
+docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/src -w /src ubuntu:24.04 bash -c "apt-get update && apt-get install -y cmake ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib g++ python3 python-is-python3 git && git config --global --add safe.directory '*' && cmake -S . -B build-fw -G Ninja -DPICO_BOARD=pico_w_compat && cmake --build build-fw"
+```
+
+### 3. Set up a controller
+
+Start the dev server (step 1) and open <http://localhost:5173>.
+
+- **A controller on the old firmware, or a blank board:** under **Set up a controller**, pick the
+  **Device type** and **Device variant**, then **Erase and Configure**. The tool puts an old-firmware
+  controller into update mode (or you hold BOOT while plugging it in), then writes one UF2 holding the
+  firmware *and* the product's settings onto the `RPI-RP2` drive (Chrome asks you to pick the drive; if it
+  can't, the file is downloaded for you to copy).
+- **A controller on this firmware:** **Connect controller**, then use the tabs below.
+
+On Linux the browser needs permission to open the controller. Install these udev rules once, then replug it:
+
+```bash
+printf '%s\n' 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1209", TAG+="uaccess"' 'SUBSYSTEM=="usb", ATTRS{idVendor}=="1209", TAG+="uaccess"' 'SUBSYSTEM=="usb", ATTRS{idVendor}=="2e8a", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/69-santroller-web.rules
+```
+
+```bash
+sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 ## What it does
 
-- **Connect.** Lists controllers that expose the firmware's config interface (vendor usage page
-  `0xFF00`, usage 1). It then reads the firmware version, the board and the whole config, and checks
-  the config's CRC.
-- **Rename.** Sets the name the controller shows over USB (the product string) and over Bluetooth,
-  plus the USB manufacturer string. The firmware picks names in this order:
-  1. the active profile's name
-  2. `Config.deviceName`
-  3. "Santroller" (USB) or "SantrollerBT" (Bluetooth)
+Like the old branded tool, customers see a simple view; the **Advanced** switch shows everything else.
 
-  So the tool sets `deviceName` and, by default, gives every profile the same name. That way both
-  transports show one name whichever profile is running. A preview shows what each transport will
-  display before you save. Names are limited to 31 ASCII characters (`config.options` `max_size:32`).
-- **Presets.** One click writes a product config from `branding/<name>/presets/*.json`. The new name
-  is applied, and the controller's own Bluetooth pairings are kept.
-- **Backup / restore.** Saves the config to a JSON file, or puts one back.
-- **Advanced.** Reads the config again, restarts the controller, restarts it into UF2 firmware update
-  mode, and shows the config as JSON (read only).
+| Tab | What you can do |
+| --- | --- |
+| **Controller** | Name, board, firmware and profiles. **Product**: Device type / Device variant, **Reset to factory** (or set up a blank controller), **Erase and Configure**. **Rename**: one name for USB *and* Bluetooth (sets `deviceName` and the profile names, since a profile's own name overrides it on both), plus the USB manufacturer. |
+| **Buttons** | Every binding with its live state (buttons light up, axes show a bar and the raw value), button legends for Xbox / PlayStation / Switch, debounce, axis calibration with "set from current" for minimum, maximum and center, deadzone and invert. Advanced: change any binding's input and output (every input and output type the firmware has), **Detect pin** (press the button to find its GPIO), add and remove bindings. |
+| **LEDs** | Released / pressed colours and brightness for each button's LED. Advanced: every LED type and mapping (patterns, player, rumble, stage kit, status, displays...), add and remove. |
+| **Profiles** (Advanced) | Every profile option, the rules for when each runs (USB console types, Bluetooth, button held at plug-in, USB host devices...), order, duplicate, add and delete. |
+| **Devices** (Advanced) | Everything attached to the board: LED strips, accelerometers, Wii / PS2 / SNES / N64 / USB host / MIDI inputs, Bluetooth, displays, multiplexers, peripherals and so on. |
+| **Settings** | Controller-wide settings (sleep, peripheral boot, Xbox One adapter...). Advanced: seller branding and labels. |
+| **Firmware** | Compare with the bundled firmware and **Update firmware** over USB (verified OTA, settings kept), or reinstall from a UF2 with the current settings put back. Restart, UF2 update mode, disconnect. |
+| **Backup** | Download / restore the settings as a file. Advanced: the config as JSON. |
+
+Edits collect until **Save to controller** (or **Discard**), like the old tool's Write button. Profiles,
+devices, settings and the binding / LED editors are generated from the firmware's own `.proto` files
+(`src/ui/schema-form.ts`), with the `.proto` comments as help, so every setting the firmware has can be
+edited and new firmware settings show up without changes here.
+
+## The Three Pieces products
+
+`branding/three-pieces/presets/` holds the 17 products of the old Three Pieces Configurator, converted for
+this firmware by `src/legacy.ts` (`npm run presets` regenerates them; `legacy/conversion-notes.md` lists
+anything not converted, currently nothing). Pins, LEDs and their colours, thresholds, combos, the
+accelerometer and the Polypedal's USB host passthrough carry over. The old "Fortnite Festival" mode button
+(hold it at plug-in) now picks a Rock Band guitar profile, which Festival supports natively. Each product's
+USB name is its product name, as in the old firmware.
+
+`legacy/products.json` is each product's old config, decoded with the old configurator's own deserializer:
+`../three-pieces/branding.py unpack` the original binary, run `../three-pieces/legacy-dump` on the
+`*.config.pb` files, then `legacy-dump/make_products.py`.
 
 ## How it fits the firmware
 
-- `src/proto.ts` parses `../../proto/*.proto` at build time, so the schema is always the repo's.
-- `src/client.ts` implements the HID protocol from `src/emulation/usb/hid_config_device.cpp` and
-  `src/config/config_storage.cpp`: reading `ConfigInfo` and `Config`, uploading, the `save` command,
-  and keepalives.
-- Renaming edits the encoded config at the protobuf wire level (`src/names.ts`, `src/wire.ts`).
-  Every other byte is kept as it was, including fields this schema doesn't know and the seller
-  branding that `BrandingSummary` expects to be last.
-- `test/` checks the upload framing and CRC against the official tool's fixtures in
-  `tests/host/config/fixtures`. It requires them to match byte for byte. It also drives a whole
-  read → rename → write → save cycle against `src/fake-device.ts`, which follows the firmware's
-  storage rules.
+- `src/proto.ts` parses `../../proto/*.proto`, so the schema is always the repo's.
+- `src/client.ts`: the HID config protocol from `src/emulation/usb/hid_config_device.cpp` and
+  `src/config/config_storage.cpp` (ConfigInfo, chunked reads and uploads, save, keepalives, live events
+  after SetProfileCommand, pin detection).
+- `src/flash.ts`: OTA updates (`ReportIdUpdateFirmware` / `ReportIdUploadFirmware`, 4096 byte blocks, the
+  SHA-256 trailer pico_fota_bootloader checks), the old firmware's bootloader jump over WebUSB, writing UF2s to
+  the BOOTSEL drive.
+- `src/uf2-config.ts`: adds a config to a firmware UF2, laid out like `ConfigStorage` (data before a 24 byte
+  footer in the last 32 KB of the build's flash layout).
+- `src/config-codec.ts`: re-encodes edited configs, keeping seller branding last with its `BrandingSummary`.
+  A config with fields this schema doesn't know is shown read-only, so nothing is dropped.
+
+## Tests
+
+```bash
+npm --prefix configurator/web test
+```
+
+- Upload framing and CRC byte-for-byte against the official tool's fixtures (`tests/host/config/fixtures`).
+- Rename, read → write → save against `src/fake-device.ts` (which follows the firmware's storage, update and
+  event handling).
+- OTA uploads, UF2 parsing, config-in-UF2; with the firmware built (`npm run firmware`), the real OTA image
+  and UF2 too.
+
+The presets are also loaded by the firmware's own `ConfigStorage` and `ConfigLoader` in the host tests
+(`tests/host/config/three_pieces_presets_test.cpp`, fixtures written by `npm run presets`):
+
+```bash
+cmake -S tests/host -B build-tests -G Ninja && cmake --build build-tests --target config_tests && ./build-tests/config_tests
+```
 
 ## Branding
 
-`VITE_BRANDING=<folder> npm run build` picks a folder in `branding/` (default `three-pieces`). Each
-folder holds:
-- `branding.json`: tool name, vendor, colours, and the product names offered when renaming
-- a logo and an icon
-- `presets/`
-
-When a controller's config carries seller branding (`GuiConfig.seller`), the tool shows it too.
+`VITE_BRANDING=<folder> npm run build` picks a folder in `branding/` (default `three-pieces`): `branding.json`
+(tool name, vendor, colours, product names), a logo and icon, and `presets/`. A controller's own seller
+branding (`GuiConfig.seller`) is shown too.
 
 ## Not done yet
 
-- Editing inputs, mappings, LEDs and profiles. The JSON view is read only for now.
-- Firmware updates over the config interface. Use UF2 mode for now.
-- Bluetooth (BLE) connections to the configurator. USB only for now.
-- Presets for Three Pieces products. They have to be made on the new firmware. The old v10.5.x
-  product configs (see `../three-pieces`) are for the old PlatformIO firmware and can't be converted.
+- Not tried on real hardware yet: everything was checked against the firmware's code, its host tests and
+  the simulated controller.
+- Configuring over Bluetooth (BLE). USB only.
+- Radio firmware and secondary Pico updates (`FirmwareUpdate.radioFirmware` / `deviceId`).
+- RP2350 boards need a `pico2_w_compat` build added with `npm run firmware <build dir>`.

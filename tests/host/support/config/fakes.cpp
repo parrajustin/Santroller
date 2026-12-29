@@ -295,10 +295,63 @@ static bool fake_opts(pb_istream_t *stream, const pb_field_t *, void **arg)
     return profile->has_opts;
 }
 
+// Input's special kinds (held, cycle, toggle, shortcut, shifted) are callbacks the firmware hooks up through
+// InputDecoder::prepare. Do the same here: shortcuts decode their child inputs and count them, the others are
+// stepped over. Without a hook nanopb has no decoder for them.
+static bool fake_input_dev(pb_istream_t *stream, const pb_field_t *field, void **arg);
+
+static bool fake_shortcut_child(pb_istream_t *stream, const pb_field_t *, void **arg)
+{
+    proto_Input child = proto_Input_init_default;
+    child.cb_input.funcs.decode = fake_input_dev;
+    if (!pb_decode_ex(stream, proto_Input_fields, &child, PB_DECODE_NOINIT))
+    {
+        return false;
+    }
+    ++*static_cast<size_t *>(*arg);
+    return true;
+}
+
+static bool fake_special_input(pb_istream_t *stream, const pb_field_t *field, void **)
+{
+    if (field->tag == proto_Input_shortcut_tag)
+    {
+        size_t count = 0;
+        proto_ShortcutInput shortcut = proto_ShortcutInput_init_default;
+        shortcut.inputs.funcs.decode = fake_shortcut_child;
+        shortcut.inputs.arg = &count;
+        if (!pb_decode(stream, proto_ShortcutInput_fields, &shortcut))
+        {
+            return false;
+        }
+        fake_loader::state.shortcut_input_counts.push_back(count);
+        return true;
+    }
+    return pb_read(stream, nullptr, stream->bytes_left);
+}
+
+static bool fake_input_dev(pb_istream_t *, const pb_field_t *field, void **)
+{
+    switch (field->tag)
+    {
+    case proto_Input_held_tag:
+    case proto_Input_cycle_tag:
+    case proto_Input_toggle_tag:
+    case proto_Input_shortcut_tag:
+    case proto_Input_shifted_tag: {
+        auto *callback = static_cast<pb_callback_t *>(field->pData);
+        callback->funcs.decode = fake_special_input;
+        break;
+    }
+    }
+    return true;
+}
+
 static bool fake_mapping(pb_istream_t *stream, const pb_field_t *, void **arg)
 {
     auto *profile = static_cast<fake_loader::LoadedProfile *>(*arg);
     proto_Mapping mapping = proto_Mapping_init_default;
+    mapping.input.cb_input.funcs.decode = fake_input_dev;
     if (!pb_decode_ex(stream, proto_Mapping_fields, &mapping, PB_DECODE_NOINIT))
     {
         return false;
@@ -319,10 +372,21 @@ static bool fake_led(pb_istream_t *stream, const pb_field_t *, void **arg)
     return true;
 }
 
+// An input trigger's Input needs the same hooks as a mapping's (config.cpp load_assignment_dev)
+static bool fake_assignment_dev(pb_istream_t *, const pb_field_t *field, void **)
+{
+    if (field->tag == proto_ProfileAssignmentInfo_input_tag || field->tag == proto_ProfileAssignmentInfo_inputAnyTime_tag)
+    {
+        static_cast<proto_InputActivationTrigger *>(field->pData)->input.cb_input.funcs.decode = fake_input_dev;
+    }
+    return true;
+}
+
 static bool fake_assignment_info(pb_istream_t *stream, const pb_field_t *, void **arg)
 {
     auto *profile = static_cast<fake_loader::LoadedProfile *>(*arg);
     proto_ProfileAssignmentInfo info = proto_ProfileAssignmentInfo_init_default;
+    info.cb_assignment.funcs.decode = fake_assignment_dev;
     if (!pb_decode_ex(stream, proto_ProfileAssignmentInfo_fields, &info, PB_DECODE_NOINIT))
     {
         return false;

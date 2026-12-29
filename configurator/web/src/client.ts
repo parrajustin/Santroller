@@ -7,6 +7,7 @@
 //   keepalive: SET Keepalive (0x25) at least every second, or the device treats the tool as gone
 import { crc32 } from './crc32';
 import { Command, ConfigInfo, GetActiveProfiles, ReportId } from './proto';
+import { decodeEvents, type LiveEvent } from './events';
 import { concat, writeVarint } from './wire';
 
 /** The parts of WebHID's HIDDevice this uses, so a simulated device can stand in. */
@@ -18,6 +19,9 @@ export interface HidLike {
   sendFeatureReport(reportId: number, data: BufferSource): Promise<void>;
   /** Like Chrome's WebHID: the first byte is the report id */
   receiveFeatureReport(reportId: number): Promise<DataView>;
+  /** WebHID input reports: event.data has no report id */
+  addEventListener?(type: 'inputreport', listener: (event: { reportId: number; data: DataView }) => void): void;
+  removeEventListener?(type: 'inputreport', listener: (event: { reportId: number; data: DataView }) => void): void;
 }
 
 export const CONFIG_MAGIC = 0xd2f1e365;
@@ -87,6 +91,16 @@ export class SantrollerClient {
     const run = this.queue.then(fn, fn);
     this.queue = run.catch(() => undefined);
     return run;
+  }
+
+  /**
+   * Runs fn with the HID transfers to itself (keepalives wait), for multi-report exchanges outside this
+   * class, like a firmware upload. getReport strips the report id as the other reads here do.
+   */
+  transaction<T>(
+    fn: (io: { get: (id: number) => Promise<Uint8Array>; set: (id: number, data: Uint8Array, size?: number) => Promise<void>; device: HidLike }) => Promise<T>,
+  ): Promise<T> {
+    return this.exclusive(() => fn({ get: (id) => this.getReport(id), set: (id, data, size) => this.setReport(id, data, size), device: this.device }));
   }
 
   private async getReport(id: number): Promise<Uint8Array> {
@@ -231,6 +245,28 @@ export class SantrollerClient {
   }
 
   /** Restarts into the RP2040/RP2350 UF2 bootloader (shows up as a drive for firmware.uf2) */
+  /**
+   * Live inputs: shows the profile with this uid to the tool (the firmware builds it even when it isn't the
+   * active one) and calls onEvents with its button / axis events. Returns a function that stops listening.
+   */
+  async watchProfile(uid: number, onEvents: (events: LiveEvent[]) => void): Promise<() => void> {
+    const listener = (event: { reportId: number; data: DataView }) => {
+      if (event.reportId !== ReportId.ReportIdConfig) return;
+      const events = decodeEvents(new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength));
+      if (events.length) onEvents(events);
+    };
+    this.device.addEventListener?.('inputreport', listener);
+    await this.command({ setProfile: { profileId: uid } });
+    // ReportIdLoaded makes the firmware send every input's state once (HIDConfigDevice just_loaded)
+    await this.exclusive(() => this.setReport(ReportId.ReportIdLoaded, new Uint8Array(1), 1));
+    return () => this.device.removeEventListener?.('inputreport', listener);
+  }
+
+  /** Watches for the pin that changes next (10 seconds), for finding which GPIO a button is wired to */
+  detectPin(analog: boolean): Promise<void> {
+    return this.command({ detectPin: { detectType: analog ? 2 : 1 } });
+  }
+
   bootloader(): Promise<void> {
     this.stopKeepalive();
     return this.exclusive(() => this.setReport(ReportId.ReportIdBootloader, new Uint8Array(1), 1));

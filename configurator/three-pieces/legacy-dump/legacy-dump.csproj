@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><RuntimeIdentifier>linux-x64</RuntimeIdentifier><SelfContained>false</SelfContained></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(MSBuildThisFileDirectory)../.build/upstream/santroller-configurator/bin/Release/net8.0/linux-x64/*.dll" Exclude="$(MSBuildThisFileDirectory)../.build/upstream/santroller-configurator/bin/Release/net8.0/linux-x64/System.*.dll;$(MSBuildThisFileDirectory)../.build/upstream/santroller-configurator/bin/Release/net8.0/linux-x64/Microsoft.*.dll;$(MSBuildThisFileDirectory)../.build/upstream/santroller-configurator/bin/Release/net8.0/linux-x64/mscorlib.dll;$(MSBuildThisFileDirectory)../.build/upstream/santroller-configurator/bin/Release/net8.0/linux-x64/netstandard.dll;$(MSBuildThisFileDirectory)../.build/upstream/santroller-configurator/bin/Release/net8.0/linux-x64/WindowsBase.dll" />
+  </ItemGroup>
+</Project>

@@ -32,6 +32,8 @@ struct State
 {
     std::vector<LoadedDevice> devices;
     std::vector<LoadedProfile> profiles;
+    // How many inputs each shortcut (button combo) input held, in decode order
+    std::vector<size_t> shortcut_input_counts;
 
     // Calls into the managers, in the order apply made them
     std::vector<std::string> calls;

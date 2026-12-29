@@ -16,6 +16,11 @@ export interface ConfigFile {
   main: string;
   /** AuxConfigBlock bytes (base64): pairings and cycle/toggle states */
   aux: string;
+  /** Presets: the product family ("Device type") and the product ("Device variant") */
+  section?: string;
+  product?: string;
+  board?: string;
+  order?: number;
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -81,5 +86,5 @@ export function loadPresets(brandingName: string = import.meta.env.VITE_BRANDING
       }
     })
     .filter((p): p is LoadedConfigFile => !!p)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
 }
