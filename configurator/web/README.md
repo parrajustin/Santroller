@@ -42,11 +42,14 @@ The last step copies `build-fw/santroller_fota.uf2` (bootloader, firmware and ra
 flash layout. `pico_w_compat` is the generic RP2040 build every Three Pieces board (Pi Pico / Pico W, KB2040,
 USK, handwired) uses.
 
-No toolchain? With Docker, the same build runs in a container:
+No toolchain? With Docker, `tools/docker/build.sh` does all three steps in a container
+(`tools/docker/Dockerfile`: Ubuntu 24.04 with cmake, ninja, Arm GCC and python):
 
 ```bash
-docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/src -w /src ubuntu:24.04 bash -c "apt-get update && apt-get install -y cmake ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib g++ python3 python-is-python3 git && git config --global --add safe.directory '*' && cmake -S . -B build-fw -G Ninja -DPICO_BOARD=pico_w_compat && cmake --build build-fw"
+tools/docker/build.sh firmware
 ```
+
+`tools/docker/build.sh tests` runs the firmware's host tests the same way, and `tools/docker/build.sh` does both.
 
 ### 3. Set up a controller
 
@@ -134,6 +137,8 @@ The presets are also loaded by the firmware's own `ConfigStorage` and `ConfigLoa
 ```bash
 cmake -S tests/host -B build-tests -G Ninja && cmake --build build-tests --target config_tests && ./build-tests/config_tests
 ```
+
+Or in Docker: `tools/docker/build.sh tests`.
 
 ## Branding
 
