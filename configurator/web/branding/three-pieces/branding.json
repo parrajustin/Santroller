@@ -1,0 +1,12 @@
+{
+  "toolName": "Three Pieces Configurator",
+  "vendor": "Three Pieces Controllers",
+  "logo": "logo.png",
+  "icon": "icon.png",
+  "colors": {
+    "primary": "#00B9FF",
+    "warning": "#FFFF00",
+    "error": "#FF0000"
+  },
+  "productNames": ["Polybar Micro", "Polybar Mini", "Polybar Max", "Polypedal"]
+}

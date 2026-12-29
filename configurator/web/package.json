@@ -1,0 +1,22 @@
+{
+  "name": "santroller-web-configurator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "protobufjs": "^7.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/w3c-web-hid": "^1.0.7",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}
