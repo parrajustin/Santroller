@@ -685,6 +685,12 @@ function applyPreset(preset: LoadedConfigFile) {
   void run('Writing product settings…', () => writeConfig({ main: preset.main, aux: s.stored.aux }, `Set up as ${preset.product ?? preset.name}.`));
 }
 
+/** A step dialog was cancelled: say so instead of leaving the step's own status (eg "Preparing firmware…") up */
+function cancelled() {
+  log.info('Cancelled');
+  setStatus('Cancelled. Nothing was changed.');
+}
+
 function eraseAndConfigure(preset: LoadedConfigFile) {
   void run('Preparing firmware…', async () => {
     const bundle = bundleFor(session?.board);
@@ -702,7 +708,7 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
         { label: 'Continue', value: true, primary: true },
         { label: 'Cancel', value: false },
       ]);
-      if (!go) return;
+      if (!go) return cancelled();
       await session.client.bootloader();
       session = undefined;
     } else {
@@ -715,7 +721,7 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
           { label: 'Cancel', value: undefined },
         ],
       );
-      if (!mode) return;
+      if (!mode) return cancelled();
       if (mode === 'old') {
         setStatus('Pick the controller in the list of USB devices to switch it to update mode.', 0.3);
         let sent: Awaited<ReturnType<typeof requestOldControllerBootloader>> | 'failed';
@@ -732,7 +738,7 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
               { label: 'Cancel', value: false },
             ],
           );
-          if (!go) return;
+          if (!go) return cancelled();
           sent = 'failed';
         }
         log.info(`Old-firmware update mode request: ${sent}`);
@@ -1122,7 +1128,7 @@ function reinstallUf2(bundle: FirmwareBundle) {
       { label: 'Continue', value: true, primary: true },
       { label: 'Cancel', value: false },
     ]);
-    if (!go) return;
+    if (!go) return cancelled();
     await s.client.bootloader();
     session = undefined;
     const pick = await askStep('Choose the update drive', 'Wait until the drive called RPI-RP2 appears, then click Choose drive and pick it.', [
