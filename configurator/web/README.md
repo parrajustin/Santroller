@@ -119,6 +119,25 @@ USB name is its product name, as in the old firmware.
 - `src/config-codec.ts`: re-encodes edited configs, keeping seller branding last with its `BrandingSummary`.
   A config with fields this schema doesn't know is shown read-only, so nothing is dropped.
 
+## Debug logging
+
+Everything the configurator does is logged (`src/log.ts`): connecting, firmware and board, the config
+read / upload / save with sizes, CRCs and timings, commands, keepalive failures, live inputs, pin detection,
+OTA blocks and retries, the old firmware's update-mode request, writing to the UF2 drive, every edit / save /
+preset / rename, and any error with its stack. To look at it:
+
+- **In the app:** the **Debug log** panel on the Backup tab (or at the bottom of the start page before
+  connecting) shows it live. **Download log** saves it with a header (browser, page, controller, firmware) to
+  attach to a bug report; **Copy** and **Clear** too.
+- **In the browser console** (F12): messages at the chosen level and up.
+- **Choosing the detail:** the panel's **Detail** setting, or `?log=trace|debug|info|warn|error` in the URL
+  (`?debug` is `?log=debug`), remembered between visits. **Trace** adds every USB report with its bytes in hex;
+  the app keeps the last 5000 messages.
+
+```text
+http://localhost:5173/?log=trace
+```
+
 ## Tests
 
 ```bash

@@ -414,3 +414,15 @@ button.link {
 .warn:not(.bad) {
   border-left-color: var(--warning);
 }
+.log-view {
+  max-height: 360px;
+  overflow: auto;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

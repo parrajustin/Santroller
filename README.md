@@ -74,6 +74,11 @@ All of this happens in the browser. Docker isn't used here.
 On Linux, the browser needs permission to open the controller. See the udev rules in
 [configurator/web/README.md](configurator/web/README.md).
 
+**If something goes wrong:** open the configurator with `?log=trace` (for example
+http://localhost:5173/?log=trace) to log every USB report, and try again. Then use **Download log** in the
+**Debug log** panel (Backup tab, or the bottom of the start page). The log also shows in the browser console
+(F12). See *Debug logging* in [configurator/web/README.md](configurator/web/README.md).
+
 ## Other commands
 
 **Run the firmware's host tests** in Docker:

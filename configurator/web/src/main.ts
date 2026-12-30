@@ -10,6 +10,7 @@ import { inputLabel, outputLabel, subtypeLabel, type Legend } from './labels';
 import { DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES, validateName } from './names';
 import { Config, root } from './proto';
 import { addConfigToUf2, type FirmwareLayout } from './uf2-config';
+import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
 import { card, field, h, region } from './ui/dom';
 import { createDefault, messageForm } from './ui/schema-form';
 
@@ -22,6 +23,8 @@ const Led = root.lookupType('proto.Led');
 const ProfileOpts = root.lookupType('proto.ProfileOpts');
 const ProfileAssignment = root.lookupType('proto.ProfileAssignment');
 
+captureGlobalErrors();
+const log = logger('app');
 const branding = loadBranding();
 const presets = loadPresets();
 const app = document.getElementById('app')!;
@@ -82,10 +85,14 @@ async function run<T>(label: string, fn: () => Promise<T>): Promise<T | undefine
   busy = true;
   render();
   setStatus(label, 0);
+  const started = performance.now();
+  log.debug(`${label} started`);
   try {
-    return await fn();
+    const result = await fn();
+    log.debug(`${label} finished in ${Math.round(performance.now() - started)} ms`);
+    return result;
   } catch (e) {
-    console.error(e);
+    log.error(`${label} failed: ${errorText(e)}`, errorData(e));
     setStatus(`Error: ${(e as Error).message}`);
     alert((e as Error).message);
     return undefined;
@@ -97,6 +104,7 @@ async function run<T>(label: string, fn: () => Promise<T>): Promise<T | undefine
 
 function markDirty() {
   if (!session) return;
+  if (!session.dirty) log.debug('Config edited (unsaved changes)');
   session.dirty = true;
   updateDirtyBar();
 }
@@ -105,13 +113,18 @@ async function loadFirmwareBundle() {
   try {
     const res = await fetch('firmware/manifest.json');
     if (res.ok) firmware = (await res.json()).boards ?? {};
-  } catch {
+    else log.warn(`No firmware bundled (firmware/manifest.json: ${res.status}). Build it with tools/docker/build.sh firmware.`);
+  } catch (e) {
+    log.warn(`No firmware bundled: ${errorText(e)}`);
     firmware = {};
   }
+  if (Object.keys(firmware).length) log.info('Bundled firmware', firmware);
 }
 
 async function fetchBytes(path: string): Promise<Uint8Array> {
+  log.debug(`Fetching ${path}`);
   const res = await fetch(path);
+  if (res.ok) log.debug(`Fetched ${path}: ${res.headers.get('content-length') ?? '?'} bytes`);
   if (!res.ok) throw new Error(`Could not load ${path} (${res.status}). Run "npm run firmware" after building the firmware.`);
   return new Uint8Array(await res.arrayBuffer());
 }
@@ -145,6 +158,14 @@ async function connect(device: HidLike) {
       unknownFields: unknownTopLevelFields(main),
       seller: sellerBranding(main),
     };
+    log.info(`Connected: ${currentName()}`, {
+      board,
+      version,
+      info,
+      profiles: profiles().map((p) => ({ uid: p.opts.uid, name: p.opts.name, subtype: p.opts.deviceToEmulate, mappings: p.mappings?.length ?? 0, leds: p.leds?.length ?? 0 })),
+      devices: (session.config.devices ?? []).map((d: ConfigObject) => ({ id: d.deviceid, type: Object.keys(d).find((k) => k !== 'deviceid' && d[k] !== undefined) })),
+    });
+    if (session.unknownFields.length) log.warn(`The config has fields this configurator does not know (${session.unknownFields.join(', ')}); editing is off`);
     if ('vendorId' in device) lastDevice = { vendorId: (device as HIDDevice).vendorId, productId: (device as HIDDevice).productId };
     // A controller with nothing set up yet starts on its setup
     if (!profiles().length) tab = 'controller';
@@ -162,14 +183,18 @@ async function pickDevice() {
     return connect(fake);
   }
   if (!('hid' in navigator)) {
+    log.error('WebHID is not available in this browser');
     alert('This browser cannot talk to USB controllers. Use Chrome or Edge on a computer.');
     return;
   }
+  log.info('Asking the browser for a controller', HID_FILTERS);
   const devices = await navigator.hid.requestDevice({ filters: HID_FILTERS });
+  log.info(devices.length ? `Picked ${devices.map((d) => `"${d.productName}" ${d.vendorId.toString(16)}:${d.productId.toString(16)}`).join(', ')}` : 'No controller picked');
   if (devices.length) await connect(devices[0]);
 }
 
 async function disconnect() {
+  log.info('Disconnecting');
   stopWatching?.();
   stopWatching = undefined;
   const s = session;
@@ -181,6 +206,7 @@ async function disconnect() {
 
 if ('hid' in navigator && !isDemo) {
   navigator.hid.addEventListener('disconnect', (event) => {
+    log.info(`USB: "${event.device.productName}" disconnected`, { vendorId: event.device.vendorId, productId: event.device.productId, expectingRestart: Date.now() < reconnectUntil });
     if (session && event.device === session.device) {
       session.client.stopKeepalive();
       stopWatching = undefined;
@@ -192,9 +218,11 @@ if ('hid' in navigator && !isDemo) {
   navigator.hid.addEventListener('connect', (event) => {
     // After a save or update the controller restarts and can come back under a new name: pick it back up
     const d = event.device;
+    log.info(`USB: "${d.productName}" connected`, { vendorId: d.vendorId, productId: d.productId, reconnecting: !session && Date.now() < reconnectUntil });
     if (!session && Date.now() < reconnectUntil && (!lastDevice || d.vendorId === lastDevice.vendorId)) void connect(d);
   });
   void navigator.hid.getDevices().then((devices) => {
+    log.debug(`Controllers this site may already open: ${devices.length}`, devices.map((d) => d.productName));
     if (devices.length === 1 && !session) void connect(devices[0]);
   });
 }
@@ -204,8 +232,10 @@ async function writeConfig(config: DeviceConfig, label: string) {
   const s = session;
   if (!s) return;
   if (config.main.length + config.aux.length > CONFIG_CAPACITY) throw new Error(`The config is too big (${config.main.length + config.aux.length} of ${CONFIG_CAPACITY} bytes)`);
+  log.info(`Writing config: ${label}`, { main: config.main.length, aux: config.aux.length });
   await s.client.writeConfig(config, progress('Writing'));
   setStatus('Saving to the controller…', 1);
+  log.info('Saving the config to flash');
   reconnectUntil = Date.now() + RECONNECT_WINDOW_MS;
   await s.client.save();
   s.stored = config;
@@ -215,8 +245,10 @@ async function writeConfig(config: DeviceConfig, label: string) {
   if (s.device.opened) {
     try {
       s.info = (await s.client.readConfig(undefined, true)).info;
-    } catch {
+      log.debug('Read back the saved config', s.info);
+    } catch (e) {
       // restarting; the connect handler picks it back up
+      log.debug(`Could not read back the saved config (${errorText(e)}): the controller is probably restarting`);
     }
   }
   setStatus(`Saved. ${label}`, 1);
@@ -226,13 +258,21 @@ function saveEdits() {
   const s = session;
   if (!s) return;
   void run('Saving…', async () => {
-    const main = encodeConfig(s.config);
+    let main: Uint8Array;
+    try {
+      main = encodeConfig(s.config);
+    } catch (e) {
+      log.error(`The edited config did not encode: ${errorText(e)}`, s.config);
+      throw e;
+    }
+    log.debug(`Encoded the edited config: ${main.length} bytes`);
     await writeConfig({ main, aux: s.stored.aux }, 'Changes saved to the controller.');
   });
 }
 
 function discardEdits() {
   if (!session) return;
+  log.info('Discarded unsaved changes');
   session.config = decodeConfig(session.stored.main);
   session.dirty = false;
   render();
@@ -268,11 +308,13 @@ async function watch(uid: number) {
   live.clear();
   watchedUid = uid;
   if (!session) return;
+  log.debug(`Live view of profile ${uid}`);
   stopWatching = await session.client.watchProfile(uid, (events: LiveEvent[]) => {
     for (const e of events) {
       if (e.button) live.set(e.button.id, { ...live.get(e.button.id), pressed: e.button.state });
       if (e.axis) live.set(e.axis.id, { ...live.get(e.axis.id), raw: e.axis.stateRaw, value: e.axis.state, pressed: e.axis.state > 32767 });
       const pin = (e as { pin?: { pin: number } }).pin;
+      if (pin) log.info(`Pin detection found GPIO ${pin.pin}`);
       if (pin && pinListener) pinListener(pin.pin);
     }
     for (const l of liveListeners) l();
@@ -305,7 +347,7 @@ function render() {
   const nav = h(
     'nav',
     { class: 'tabs' },
-    tabs.filter(([, , show]) => show).map(([t, label]) => h('button', { class: t === tab ? 'tab active' : 'tab', onclick: () => { tab = t; render(); } }, label)),
+    tabs.filter(([, , show]) => show).map(([t, label]) => h('button', { class: t === tab ? 'tab active' : 'tab', onclick: () => { log.debug(`Tab ${t}`); tab = t; render(); } }, label)),
     h('label', { class: 'advanced-toggle' }, h('input', { type: 'checkbox', checked: advanced, onchange: (e: Event) => { advanced = (e.target as HTMLInputElement).checked; localStorage.setItem('advanced', advanced ? '1' : '0'); render(); } }), 'Advanced'),
   );
   const view = {
@@ -355,6 +397,7 @@ function home() {
       isDemo ? null : h('p', { class: 'muted' }, h('a', { href: '?demo' }, 'Try it without a controller')),
     ),
     setupCard(undefined),
+    h('details', { class: 'card' }, h('summary', null, 'Debug log'), debugLogCard()),
   );
 }
 
@@ -423,15 +466,18 @@ function setupCard(s: Session | undefined) {
 function applyPreset(preset: LoadedConfigFile) {
   const s = session;
   if (!s || !confirm(`Replace this controller's settings with "${preset.product ?? preset.name}"?`)) return;
+  log.info(`Applying preset ${preset.product ?? preset.name}`, { main: preset.main.length });
   void run('Writing product settings…', () => writeConfig({ main: preset.main, aux: s.stored.aux }, `Set up as ${preset.product ?? preset.name}.`));
 }
 
 function eraseAndConfigure(preset: LoadedConfigFile) {
   void run('Preparing firmware…', async () => {
     const bundle = bundleFor(session?.board);
+    log.info(`Erase and Configure as ${preset.product ?? preset.name}`, { bundle, connected: !!session });
     if (!bundle) throw new Error('No firmware is bundled with this configurator. Build it and run "npm run firmware" (see README).');
     const fw = await fetchBytes(`firmware/${bundle.uf2}`);
     const uf2 = addConfigToUf2(fw, preset.main, preset.aux, bundle);
+    log.info(`Built the UF2: firmware ${fw.length} bytes + config, ${uf2.length} bytes total`);
     const filename = `${(preset.product ?? preset.name).replace(/[^A-Za-z0-9 _-]+/g, '').trim()}.uf2`;
     // Get the controller into its UF2 bootloader: this firmware over HID, the old firmware over WebUSB
     if (session) {
@@ -440,11 +486,13 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
       session = undefined;
     } else if (confirm('Is the controller plugged in and running the old firmware? OK puts it into update mode now. Cancel if it is already showing as a drive (RPI-RP2), or to do that by holding its BOOT button while plugging it in.')) {
       const sent = await requestOldControllerBootloader();
+      log.info(`Old-firmware update mode request: ${sent}`);
       if (sent === 'unsupported') alert('This browser cannot do that. Hold the BOOT button while plugging the controller in instead.');
     }
     setStatus('Waiting for the update drive. Choose the RPI-RP2 drive in the next window.', 0.5);
     alert('Next, choose the drive called RPI-RP2 (or RP2350) when your browser asks for a folder.');
     const result = await writeUf2ToDrive(uf2, filename);
+    log.info(`Writing to the drive: ${result}`);
     if (result === 'written') setStatus(`Installed. The controller restarts as ${preset.product ?? preset.name}.`, 1);
     else {
       downloadFile(uf2, filename);
@@ -473,6 +521,7 @@ function renameCard(s: Session) {
   };
   nameEl.oninput = manuEl.oninput = matchEl.onchange = update;
   button.onclick = () => {
+    log.info(`Renaming to "${nameEl.value}"`, { manufacturer: manuEl.value || '(default)', matchProfiles: matchEl.checked });
     c.deviceName = nameEl.value;
     if (manuEl.value) c.manufacturerName = manuEl.value;
     else delete c.manufacturerName;
@@ -592,6 +641,7 @@ function detectInto(m: ConfigObject, refreshList: () => void) {
   const s = session;
   if (!s) return;
   const analog = !!m.input?.gpio?.analog;
+  log.info(`Detecting a pin (${analog ? 'analog' : 'digital'}) for ${outputLabel(m.mapping, 0)}`);
   setStatus(`Press (or move) the control now… (10 seconds)`, 0.5);
   pinListener = (pin) => {
     pinListener = undefined;
@@ -748,6 +798,7 @@ function updateOverUsb(bundle: FirmwareBundle) {
   if (!s) return;
   void run('Updating firmware…', async () => {
     const image = await fetchBytes(`firmware/${bundle.ota}`);
+    log.info(`Updating firmware ${s.version.version} (build ${s.version.build}) -> ${bundle.version} (build ${bundle.build})`);
     reconnectUntil = Date.now() + 60000;
     await otaUpdate(s.client, image, progress('Uploading firmware'), { info: s.info });
     session = undefined;
@@ -761,6 +812,7 @@ function reinstallUf2(bundle: FirmwareBundle) {
   void run('Preparing firmware…', async () => {
     const fw = await fetchBytes(`firmware/${bundle.uf2}`);
     const uf2 = addConfigToUf2(fw, s.stored.main, s.stored.aux, bundle);
+    log.info(`Reinstalling firmware ${bundle.version} from a UF2 with the current config (${uf2.length} bytes)`);
     if (!confirm('The controller restarts into update mode. Then choose the RPI-RP2 drive when your browser asks for a folder.')) return;
     await s.client.bootloader();
     session = undefined;
@@ -807,6 +859,51 @@ function backupView() {
       ),
     ),
     advanced ? card('Config as JSON', h('details', null, h('summary', null, 'Show'), h('pre', null, json))) : null,
+    debugLogCard(),
+  );
+}
+
+/** The log, for debugging and bug reports. Also reachable before connecting (home page link). */
+function debugLogCard() {
+  const view = h('pre', { class: 'log-view' });
+  const MAX_SHOWN = 400;
+  const fill = () => {
+    const all = getEntries();
+    view.textContent = all.slice(-MAX_SHOWN).map(formatEntry).join('\n');
+    view.scrollTop = view.scrollHeight;
+  };
+  fill();
+  let pending = false;
+  const stop = onLog(() => {
+    if (!view.isConnected) {
+      stop();
+      return;
+    }
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      fill();
+    });
+  });
+  const levelSelect = h('select', { onchange: () => { setLevel(levelSelect.value as Level); log.info(`Log level ${levelSelect.value}`); } },
+    LEVELS.map((l) => h('option', { value: l, selected: l === getLevel() }, { trace: 'Trace (every USB report)', debug: 'Debug', info: 'Info', warn: 'Warnings', error: 'Errors' }[l])));
+  const header = () => ({
+    tool: branding.toolName,
+    page: location.href,
+    controller: session ? { name: currentName(), board: session.board, firmware: session.version, info: session.info } : 'not connected',
+    bundledFirmware: firmware,
+  });
+  return card(
+    'Debug log',
+    h('p', { class: 'muted' }, 'What the configurator did, for finding problems. Choose Trace to log every USB report. Include the downloaded log when reporting a problem.'),
+    h('div', { class: 'row' },
+      field('Detail', levelSelect),
+      h('button', { onclick: () => downloadFile(new TextEncoder().encode(logText(header())), `configurator-log-${new Date().toISOString().replace(/[:.]/g, '-')}.txt`) }, 'Download log'),
+      h('button', { onclick: async () => { await navigator.clipboard.writeText(logText(header())); setStatus('Log copied', 1); } }, 'Copy'),
+      h('button', { onclick: () => { clearLog(); fill(); } }, 'Clear'),
+    ),
+    view,
   );
 }
 
@@ -819,5 +916,6 @@ const rootStyle = document.documentElement.style;
 rootStyle.setProperty('--primary', branding.colors.primary);
 rootStyle.setProperty('--warning', branding.colors.warning);
 rootStyle.setProperty('--error', branding.colors.error);
+log.info(`${branding.toolName} started`, { page: location.href, demo: isDemo, webhid: 'hid' in navigator, webusb: 'usb' in navigator, fileSystemAccess: 'showDirectoryPicker' in window, logLevel: getLevel(), presets: presets.length });
 void loadFirmwareBundle().then(render);
 render();

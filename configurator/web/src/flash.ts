@@ -16,6 +16,9 @@
 import type { ConfigInfoData, SantrollerClient } from './client';
 import { REPORT_SIZE } from './client';
 import { ReportId, root } from './proto';
+import { errorData, errorText, logger } from './log';
+
+const log = logger('flash');
 
 export const FirmwareUpdate = root.lookupType('proto.FirmwareUpdate');
 
@@ -189,12 +192,22 @@ export interface OtaOptions {
  * controller refuses the upload or the image.
  */
 export async function otaUpdate(client: SantrollerClient, image: Uint8Array, onProgress?: Progress, options: OtaOptions = {}): Promise<void> {
+  log.info(`OTA update: ${image.length} byte image`);
   const imageCheck = await checkOtaImage(image);
-  if (!imageCheck.ok) throw new Error(imageCheck.reason);
+  if (!imageCheck.ok) {
+    log.error(`OTA image refused: ${imageCheck.reason}`);
+    throw new Error(imageCheck.reason);
+  }
+  log.debug('OTA image trailer and SHA-256 ok');
   const info = options.info ?? (await client.readConfigInfo());
   const deviceCheck = checkOta(info);
-  if (!deviceCheck.ok) throw new Error(deviceCheck.reason);
+  if (!deviceCheck.ok) {
+    log.warn(`Controller can't take an OTA update: ${deviceCheck.reason}`, info);
+    throw new Error(deviceCheck.reason);
+  }
   const streamed = info.streamedFirmwareUpload === true;
+  const started = performance.now();
+  log.info(`Uploading ${Math.ceil(image.length / OTA_BLOCK_SIZE)} blocks of ${OTA_BLOCK_SIZE} bytes${streamed ? ' as output reports (streamed, bluetooth)' : ' as feature reports'}`);
   if (streamed && !hasOutputReports(client.device)) {
     throw new Error('This connection needs output reports for firmware uploads, which it does not support.');
   }
@@ -219,9 +232,11 @@ export async function otaUpdate(client: SantrollerClient, image: Uint8Array, onP
       // it to be written): it is refused unless the device is up to this offset
       try {
         await withTimeout(io.set(ReportId.ReportIdUpdateFirmware, encodeFirmwareUpdate(size, start)), REPORT_TIMEOUT_MS, 'timed out');
-      } catch {
+      } catch (e) {
+        log.warn(`Block ${block + 1}/${blocks} at offset ${start} refused: ${errorText(e)}`);
         return 'refused' as const;
       }
+      log.debug(`Block ${block + 1}/${blocks}: bytes ${start}-${end - 1}`);
       for (let at = start; at < end; at += OTA_CHUNK_SIZE) {
         // Never across a block boundary: the device drops whatever is past the end of its block
         const chunk = image.subarray(at, Math.min(at + OTA_CHUNK_SIZE, end));
@@ -233,7 +248,11 @@ export async function otaUpdate(client: SantrollerClient, image: Uint8Array, onP
           await withTimeout(send, REPORT_TIMEOUT_MS, 'timed out');
         } catch (e) {
           // The last report makes the device check the image and reboot, which can fail the transfer
-          if (final) return 'sent' as const;
+          if (final) {
+            log.debug(`Last report ended with ${errorText(e)}, as the controller checks the image and reboots`);
+            return 'sent' as const;
+          }
+          log.error(`Upload stopped at byte ${at} of ${size}: ${errorText(e)}`, errorData(e));
           throw new Error(
             `The controller stopped the update at byte ${at} of ${size} (a flash write failed, or the upload stalled). It is still on its old firmware. (${(e as Error).message})`,
           );
@@ -246,6 +265,7 @@ export async function otaUpdate(client: SantrollerClient, image: Uint8Array, onP
       if (block === 0) {
         // Refused while the config is being written or reloaded; anything else is refused every time
         if (tryAgain(0)) {
+          log.info(`Controller busy, starting the update again in 500 ms (try ${tries.get(0)} of ${MAX_TRIES})`);
           await sleep(500);
           continue;
         }
@@ -253,6 +273,7 @@ export async function otaUpdate(client: SantrollerClient, image: Uint8Array, onP
       }
       if (streamed && tryAgain(block - 1)) {
         // Some of the previous block's output reports were lost: send it again
+        log.warn(`Block ${block} did not all arrive, sending it again (try ${tries.get(block - 1)} of ${MAX_TRIES})`);
         block--;
         continue;
       }
@@ -266,11 +287,14 @@ export async function otaUpdate(client: SantrollerClient, image: Uint8Array, onP
 
     // The device writes the last block, checks the SHA-256 and reboots, or stays on its old firmware
     await sleep(options.settleMs ?? (streamed ? 2000 : 300));
+    log.debug('All blocks sent, checking whether the controller rebooted into the new firmware');
     if (!(await stillThere(client))) {
       onProgress?.(size, size);
       client.stopKeepalive();
+      log.info(`Firmware accepted after ${Math.round(performance.now() - started)} ms; the controller is rebooting`);
       return;
     }
+    log.warn('The controller is still answering after the last block, so it did not take the image');
     // Over bluetooth the last output reports may have been lost; otherwise the device rejected the image
     if (streamed && tryAgain(block)) continue;
     throw new Error(
@@ -297,20 +321,28 @@ export const OLD_CONFIG_INTERFACE = 2;
  */
 export async function requestOldControllerBootloader(): Promise<'sent' | 'cancelled' | 'unsupported'> {
   const usb = typeof navigator !== 'undefined' ? navigator.usb : undefined;
-  if (!usb) return 'unsupported';
+  if (!usb) {
+    log.warn('WebUSB is not available in this browser, so the old firmware cannot be asked to enter update mode');
+    return 'unsupported';
+  }
+  log.info('Asking an old-firmware controller to enter update mode over WebUSB');
   let device: USBDevice;
   try {
     device = await usb.requestDevice({ filters: [{ vendorId: OLD_FIRMWARE_VID }] });
   } catch (e) {
+    log.info(`No WebUSB device picked (${errorName(e)})`);
     if (errorName(e) === 'NotFoundError') return 'cancelled';
     if (errorName(e) === 'SecurityError') return 'unsupported';
     throw e;
   }
+  log.info(`Picked "${device.productName}"`, { vendorId: device.vendorId, productId: device.productId, manufacturer: device.manufacturerName, serial: device.serialNumber });
   try {
     await withTimeout(device.open(), 5000, 'Opening the controller over WebUSB timed out.');
     if (device.configuration === null) await withTimeout(device.selectConfiguration(1), 5000, 'Selecting the USB configuration timed out.');
     const itf = device.configuration?.interfaces.find((i) => i.interfaceNumber === OLD_CONFIG_INTERFACE);
+    log.debug('USB interfaces', device.configuration?.interfaces.map((i) => ({ number: i.interfaceNumber, class: i.alternate.interfaceClass, subclass: i.alternate.interfaceSubclass, claimed: i.claimed })));
     if (!itf || itf.alternate.interfaceClass !== 0xff) {
+      log.error('No vendor config interface 2: not the old firmware');
       throw new Error(
         "This controller doesn't look like it runs the old Santroller firmware (it has no vendor config interface 2). If it runs this firmware, connect it normally and use Firmware update mode.",
       );
@@ -318,6 +350,7 @@ export async function requestOldControllerBootloader(): Promise<'sent' | 'cancel
     try {
       await withTimeout(device.claimInterface(OLD_CONFIG_INTERFACE), 5000, 'timed out');
     } catch (e) {
+      log.error(`Claiming interface 2 failed: ${errorText(e)}`, errorData(e));
       throw new Error(`Couldn't claim the controller's config interface. Close any other configurator using it and try again. (${(e as Error).message})`);
     }
     try {
@@ -332,9 +365,12 @@ export async function requestOldControllerBootloader(): Promise<'sent' | 'cancel
         3000,
         'timed out',
       );
-    } catch {
+      log.debug('Bootloader request sent');
+    } catch (e) {
       // The device reboots as it handles the request, so the transfer can stall, time out or lose the device
+      log.debug(`Bootloader request ended with ${errorText(e)}, as expected while the controller reboots`);
     }
+    log.info('The controller should now show up as the RPI-RP2 drive');
     return 'sent';
   } finally {
     try {
@@ -427,11 +463,16 @@ type DirectoryPicker = (options?: { mode?: 'read' | 'readwrite'; id?: string }) 
  */
 export async function writeUf2ToDrive(uf2: Uint8Array, filename = 'firmware.uf2'): Promise<'written' | 'cancelled' | 'unsupported'> {
   const picker = (globalThis as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker;
-  if (typeof picker !== 'function') return 'unsupported';
+  if (typeof picker !== 'function') {
+    log.warn('This browser cannot write to drives (no File System Access API); the UF2 will be downloaded instead');
+    return 'unsupported';
+  }
+  log.info(`Writing ${filename} (${uf2.length} bytes) to the BOOTSEL drive: asking for the drive`);
   let dir: FileSystemDirectoryHandle;
   try {
     dir = await picker({ mode: 'readwrite', id: 'uf2-drive' });
   } catch (e) {
+    log.info(`No drive picked (${errorName(e)})`);
     if (errorName(e) === 'AbortError') return 'cancelled';
     if (errorName(e) === 'SecurityError') return 'unsupported';
     throw e;
@@ -439,10 +480,12 @@ export async function writeUf2ToDrive(uf2: Uint8Array, filename = 'firmware.uf2'
   try {
     await dir.getFileHandle('INFO_UF2.TXT');
   } catch {
+    log.error(`"${dir.name}" has no INFO_UF2.TXT, so it is not a UF2 bootloader drive`);
     throw new Error(
       `"${dir.name}" isn't a UF2 bootloader drive (it has no INFO_UF2.TXT). Pick the RPI-RP2 or RP2350 drive that appears when the controller is in firmware update mode.`,
     );
   }
+  log.debug(`"${dir.name}" is a UF2 drive, writing`);
   const file = await dir.getFileHandle(filename, { create: true });
   const writable = await file.createWritable();
   try {
@@ -453,18 +496,22 @@ export async function writeUf2ToDrive(uf2: Uint8Array, filename = 'firmware.uf2'
     } catch {
       // the drive may already be gone
     }
+    log.error(`Writing ${filename} failed: ${errorText(e)}`, errorData(e));
     throw new Error(`Writing ${filename} to the drive failed: ${(e as Error).message}`);
   }
   try {
     await withTimeout(writable.close(), 60000, 'timed out');
-  } catch {
+  } catch (e) {
     // All of it was handed over; the board reboots once it has the last block, taking the drive with it
+    log.debug(`Closing the file ended with ${errorText(e)}, as the board reboots once it has the whole file`);
   }
+  log.info(`${filename} written; the board installs it and restarts`);
   return 'written';
 }
 
 /** Saves `data` as a download, for browsers without the File System Access API */
 export function downloadFile(data: Uint8Array, filename: string): void {
+  log.info(`Downloading ${filename} (${data.length} bytes)`);
   const url = URL.createObjectURL(new Blob([new Uint8Array(data)], { type: 'application/octet-stream' }));
   const a = document.createElement('a');
   a.href = url;
