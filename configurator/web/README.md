@@ -186,7 +186,11 @@ don't have to find and send the log file (`desktop/remote-log.cjs`).
   start page and the Debug log panel show it. Everything that goes to the log file is sent in batches to
   `<O2_URL>/api/<O2_ORG>/<O2_STREAM>/_json`, each record tagged with `session` = that code, plus `level`,
   `scope`, `message`, `data`, `source` (`page` or `server`), `app`, `version` and `os`. In OpenObserve, search the
-  stream for `session='0BD9532F'`. While sending is on, the page logs from debug up.
+  stream for `session='0BD9532F'`. While sending is on, the page logs everything (trace, every USB report).
+- **Every USB device:** on Windows the exe also logs each USB device and interface the PC sees when it starts,
+  and each one plugged in, removed or changing driver while it runs (VID:PID, name, class, driver, problem
+  code; the RPI-RP2 update drive is marked). It shows whether a controller or its update drive reached the PC
+  at all, and which driver its interfaces got. `--no-usb-scan` turns it off (`desktop/usb-inventory.cjs`).
 - **Privacy:** the user's home folder becomes `%USERPROFILE%` and their user name becomes `<user>` before anything
   is sent. **Stop sending** (start page or Debug log panel) turns it off for the run, and `--no-send-logs`
   starts the exe with it off.

@@ -19,6 +19,7 @@
 //   --port <n>         default: the first free one from 5173
 //   --no-open          don't open a browser
 //   --verbose          also log every request
+//   --no-usb-scan      don't list the PC's USB devices (on Windows they are logged at start and as they change)
 //   --no-send-logs     don't send the log to support (OpenObserve), even when the exe was packaged with a destination
 //
 // Remote logs (desktop/remote-log.cjs): when packaged with O2_URL set (scripts/package-desktop.mjs), or run with
@@ -32,6 +33,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { createRemoteLog, handleLogRequest, loadConfig, scrub } = require('./remote-log.cjs');
+const { watchUsbDevices } = require('./usb-inventory.cjs');
 
 const args = process.argv.slice(2);
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -230,8 +232,9 @@ const server = http.createServer((req, res) => {
   })) return;
   if (urlPath === '/__launcher.json') {
     // Tells the page it runs in the desktop app: it then sends its log here. While the log goes to support, the
-    // page logs from debug up (unless --log says otherwise) so support gets the detail
-    const pageLevel = logLevelArg || (remote.enabled ? 'debug' : null);
+    // page logs everything, every USB report included (unless --log says otherwise), so support gets the detail;
+    // the console window still shows only --log's level (default info)
+    const pageLevel = logLevelArg || (remote.enabled ? 'trace' : null);
     const body = JSON.stringify({ launcher: true, logSink: true, logLevel: pageLevel, logFile: logFile ? scrub(logFile) : null, remoteLog: remote.status() });
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     return;
@@ -329,6 +332,9 @@ listen(portArg ?? 5173, 20)
     log(`The configurator's log shows here from level ${consoleLevel} up${logLevelArg ? '' : ' (more with --log debug or --log trace)'}${logFile ? ', and all of it goes to the log file' : ''}.`);
     log('Keep this window open while you use it; close it (or press Ctrl+C) to quit.');
     if (!noOpen) openBrowser(url);
+    // Every USB device Windows sees, and changes while running: shows whether a controller or its RPI-RP2 drive
+    // reached the PC at all, even when the browser can't see it
+    if (!args.includes('--no-usb-scan')) stopUsbWatch = watchUsbDevices(log);
   })
   .catch((err) => {
     console.error(`Could not start the configurator: ${err.message}`);
@@ -338,12 +344,15 @@ listen(portArg ?? 5173, 20)
     } else process.exit(1);
   });
 
+process.on('exit', () => stopUsbWatch());
 process.on('exit', () => toFile(`${new Date().toISOString()} SERVER stopped`));
+let stopUsbWatch = () => undefined;
 let quitting = false;
 async function quit() {
   if (quitting) return;
   quitting = true;
   log('Stopping');
+  stopUsbWatch();
   server.close();
   await remote.drain(2000);
   process.exit(0);

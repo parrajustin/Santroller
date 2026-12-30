@@ -196,6 +196,42 @@ async function connect(device: HidLike) {
   });
 }
 
+/** Everything WebHID tells about a device, for the log */
+function hidSummary(d: HIDDevice) {
+  return {
+    name: d.productName,
+    id: `${d.vendorId.toString(16).padStart(4, '0')}:${d.productId.toString(16).padStart(4, '0')}`,
+    opened: d.opened,
+    collections: d.collections.map((c) => ({
+      usagePage: `0x${(c.usagePage ?? 0).toString(16)}`,
+      usage: `0x${(c.usage ?? 0).toString(16)}`,
+      input: c.inputReports?.map((r) => r.reportId),
+      output: c.outputReports?.map((r) => r.reportId),
+      feature: c.featureReports?.map((r) => r.reportId),
+    })),
+  };
+}
+
+/** Everything WebUSB tells about a device, for the log */
+function usbSummary(d: USBDevice) {
+  return {
+    name: d.productName,
+    manufacturer: d.manufacturerName,
+    serial: d.serialNumber,
+    id: `${d.vendorId.toString(16).padStart(4, '0')}:${d.productId.toString(16).padStart(4, '0')}`,
+    class: d.deviceClass,
+    version: `${d.deviceVersionMajor}.${d.deviceVersionMinor}.${d.deviceVersionSubminor}`,
+    interfaces: d.configuration?.interfaces.map((i) => ({ number: i.interfaceNumber, class: i.alternate.interfaceClass, subclass: i.alternate.interfaceSubclass, protocol: i.alternate.interfaceProtocol })),
+  };
+}
+
+// USB devices the page may see (only ones picked before; the desktop app's console lists every device on the PC)
+if ('usb' in navigator && !isDemo) {
+  void navigator.usb.getDevices().then((devices) => log.info(`USB devices this site may already open: ${devices.length}`, devices.map(usbSummary)));
+  navigator.usb.addEventListener('connect', (e) => log.info(`USB: "${e.device.productName}" connected (WebUSB)`, usbSummary(e.device)));
+  navigator.usb.addEventListener('disconnect', (e) => log.info(`USB: "${e.device.productName}" disconnected (WebUSB)`, usbSummary(e.device)));
+}
+
 async function pickDevice() {
   if (isDemo) {
     // A simulated controller set up as one of the products (?demo=blank for one with nothing set up)
@@ -213,6 +249,7 @@ async function pickDevice() {
   log.info('Asking the browser for a controller', HID_FILTERS);
   const devices = await navigator.hid.requestDevice({ filters: HID_FILTERS, exclusionFilters: HID_EXCLUSIONS } as HIDDeviceRequestOptions);
   log.info(devices.length ? `Picked ${devices.map((d) => `"${d.productName}" ${d.vendorId.toString(16)}:${d.productId.toString(16)}`).join(', ')}` : 'No controller picked');
+  for (const d of devices) log.info('Picked HID device details', hidSummary(d));
   if (devices.length) await connect(devices[0]);
   else setStatus(`No controller picked. ${NOT_LISTED_HELP}`);
 }
@@ -246,7 +283,7 @@ if ('hid' in navigator && !isDemo) {
     if (!session && Date.now() < reconnectUntil && (!lastDevice || d.vendorId === lastDevice.vendorId)) void connect(d);
   });
   void navigator.hid.getDevices().then((devices) => {
-    log.debug(`Controllers this site may already open: ${devices.length}`, devices.map((d) => d.productName));
+    log.info(`HID devices this site may already open: ${devices.length}`, devices.map(hidSummary));
     if (devices.length === 1 && !session) void connect(devices[0]);
   });
 }
