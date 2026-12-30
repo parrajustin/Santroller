@@ -330,7 +330,7 @@ export async function requestOldControllerBootloader(): Promise<'sent' | 'cancel
   try {
     device = await usb.requestDevice({ filters: [{ vendorId: OLD_FIRMWARE_VID }] });
   } catch (e) {
-    log.info(`No WebUSB device picked (${errorName(e)})`);
+    log.info(errorName(e) === 'SecurityError' ? 'The browser refused the WebUSB picker (SecurityError): it needs a recent click' : `No WebUSB device picked (${errorName(e)})`);
     if (errorName(e) === 'NotFoundError') return 'cancelled';
     if (errorName(e) === 'SecurityError') return 'unsupported';
     throw e;
@@ -472,7 +472,7 @@ export async function writeUf2ToDrive(uf2: Uint8Array, filename = 'firmware.uf2'
   try {
     dir = await picker({ mode: 'readwrite', id: 'uf2-drive' });
   } catch (e) {
-    log.info(`No drive picked (${errorName(e)})`);
+    log.info(errorName(e) === 'SecurityError' ? 'The browser refused the folder picker (SecurityError): it needs a recent click' : `No drive picked (${errorName(e)})`);
     if (errorName(e) === 'AbortError') return 'cancelled';
     if (errorName(e) === 'SecurityError') return 'unsupported';
     throw e;

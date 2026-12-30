@@ -608,3 +608,9 @@ main:has(.live-layout) {
   background: var(--primary);
   border-radius: 2px;
 }
+
+/* step dialogs (pickers must open from a click inside one) */
+.step-dialog { max-width: 32rem; border: 1px solid var(--border, #8884); border-radius: 10px; padding: 1.25rem; background: var(--card, Canvas); color: inherit; }
+.step-dialog::backdrop { background: #0006; }
+.step-dialog h3 { margin-top: 0; }
+.step-dialog .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }

@@ -355,6 +355,18 @@ export class SantrollerClient {
     };
   }
 
+  /** After a failed connect: stop the keepalive and close the device without talking to it */
+  async abandon(): Promise<void> {
+    log.info('Giving up on this device');
+    this.stopKeepalive();
+    const d = this.device as HidLike & Partial<HIDDevice>;
+    try {
+      if (d.opened && typeof d.close === 'function') await d.close();
+    } catch (e) {
+      log.debug(`Closing the device failed (${errorText(e)})`);
+    }
+  }
+
   /** Watches for the pin that changes next (10 seconds), for finding which GPIO a button is wired to */
   detectPin(analog: boolean): Promise<void> {
     return this.command({ detectPin: { detectType: analog ? 2 : 1 } });

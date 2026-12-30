@@ -14,9 +14,17 @@ import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntr
 import { card, field, h, region } from './ui/dom';
 import { createDefault, messageForm } from './ui/schema-form';
 import { liveView } from './ui/live-view';
+import { askStep } from './ui/step-dialog';
 
 // The config interface: HID_USAGE_PAGE_VENDOR (0xFF00), usage 1 (desc_hid_report_config)
 const HID_FILTERS: HIDDeviceFilter[] = [{ usagePage: 0xff00, usage: 0x01 }];
+/**
+ * Logitech Unifying / Bolt / Lightspeed receivers expose the same vendor usage, so they show up in the picker
+ * and refuse every report. Hidden by product id only: the controller itself can use Logitech's vendor id.
+ */
+const HID_EXCLUSIONS: HIDDeviceFilter[] = [0xc52b, 0xc52f, 0xc532, 0xc534, 0xc539, 0xc53a, 0xc53d, 0xc53f, 0xc541, 0xc545, 0xc547, 0xc548].map((productId) => ({ vendorId: 0x046d, productId }));
+const NOT_LISTED_HELP =
+  "Your controller isn't listed if it's still on the old (original Three Pieces) firmware: Connect controller only finds controllers on this firmware. Use Set up a controller → Erase and Configure to install it first.";
 const RECONNECT_WINDOW_MS = 20000;
 const CONFIG_CAPACITY = 32768 - 24;
 const Mapping = root.lookupType('proto.Mapping');
@@ -143,10 +151,24 @@ function profiles(): ConfigObject[] {
 async function connect(device: HidLike) {
   await run('Connecting…', async () => {
     const client = new SantrollerClient(device);
-    await client.open();
-    const version = await client.getVersion();
-    const board = await client.getType();
-    const { info, main, aux } = await client.readConfig(progress('Reading config'));
+    let version: Awaited<ReturnType<SantrollerClient['getVersion']>>;
+    let board: Awaited<ReturnType<SantrollerClient['getType']>>;
+    let read: Awaited<ReturnType<SantrollerClient['readConfig']>>;
+    try {
+      await client.open();
+      version = await client.getVersion();
+      board = await client.getType();
+      read = await client.readConfig(progress('Reading config'));
+    } catch (e) {
+      // Stop the keepalive and let go of the device, or it keeps failing every 400 ms
+      await client.abandon();
+      const name = (device as Partial<HIDDevice>).productName || 'That device';
+      if (e instanceof DOMException && e.name === 'NotAllowedError') {
+        throw new Error(`"${name}" isn't a Santroller controller on this firmware (it refused the configurator's requests). ${NOT_LISTED_HELP}`);
+      }
+      throw e;
+    }
+    const { info, main, aux } = read;
     session = {
       client,
       device,
@@ -189,9 +211,10 @@ async function pickDevice() {
     return;
   }
   log.info('Asking the browser for a controller', HID_FILTERS);
-  const devices = await navigator.hid.requestDevice({ filters: HID_FILTERS });
+  const devices = await navigator.hid.requestDevice({ filters: HID_FILTERS, exclusionFilters: HID_EXCLUSIONS } as HIDDeviceRequestOptions);
   log.info(devices.length ? `Picked ${devices.map((d) => `"${d.productName}" ${d.vendorId.toString(16)}:${d.productId.toString(16)}`).join(', ')}` : 'No controller picked');
   if (devices.length) await connect(devices[0]);
+  else setStatus(`No controller picked. ${NOT_LISTED_HELP}`);
 }
 
 async function disconnect() {
@@ -396,6 +419,7 @@ function home() {
       h('img', { src: branding.logoUrl, alt: `${branding.vendor} logo` }),
       h('h2', null, `Welcome to the ${branding.toolName}!`),
       h('p', { class: 'muted' }, 'Plug your controller in over USB, then choose it in the list your browser shows. Works in Chrome or Edge on Windows, macOS, Linux and ChromeOS.'),
+      h('p', { class: 'muted' }, "Not in the list? It's probably still on the old firmware: install this one with Erase and Configure below first."),
       h('div', { class: 'row center' }, h('button', { class: 'primary', disabled: busy, onclick: () => void pickDevice() }, 'Connect controller')),
       isDemo ? null : h('p', { class: 'muted' }, h('a', { href: '?demo' }, 'Try it without a controller')),
     ),
@@ -482,19 +506,46 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
     const uf2 = addConfigToUf2(fw, preset.main, preset.aux, bundle);
     log.info(`Built the UF2: firmware ${fw.length} bytes + config, ${uf2.length} bytes total`);
     const filename = `${(preset.product ?? preset.name).replace(/[^A-Za-z0-9 _-]+/g, '').trim()}.uf2`;
-    // Get the controller into its UF2 bootloader: this firmware over HID, the old firmware over WebUSB
+    // Get the controller into its UF2 bootloader: this firmware over HID, the old firmware over WebUSB.
+    // Each picker runs straight after a button in a step dialog: the firmware download above used up the
+    // original click, and the browser refuses pickers without a recent one (SecurityError).
     if (session) {
-      if (!confirm('The controller restarts into update mode, then the firmware and settings are written. Continue?')) return;
+      const go = await askStep('Install firmware', 'The controller restarts into update mode, then the firmware and settings are written.', [
+        { label: 'Continue', value: true, primary: true },
+        { label: 'Cancel', value: false },
+      ]);
+      if (!go) return;
       await session.client.bootloader();
       session = undefined;
-    } else if (confirm('Is the controller plugged in and running the old firmware? OK puts it into update mode now. Cancel if it is already showing as a drive (RPI-RP2), or to do that by holding its BOOT button while plugging it in.')) {
-      const sent = await requestOldControllerBootloader();
-      log.info(`Old-firmware update mode request: ${sent}`);
-      if (sent === 'unsupported') alert('This browser cannot do that. Hold the BOOT button while plugging the controller in instead.');
+    } else {
+      const mode = await askStep(
+        'Put the controller into update mode',
+        'Is the controller plugged in and running the old (original Three Pieces) firmware? The configurator can switch it to update mode. If it already shows up as a drive called RPI-RP2, or you will hold its BOOT button while plugging it in, skip this.',
+        [
+          { label: 'Switch it to update mode', value: 'old' as const, primary: true },
+          { label: 'It is already a drive (RPI-RP2)', value: 'drive' as const },
+          { label: 'Cancel', value: undefined },
+        ],
+      );
+      if (!mode) return;
+      if (mode === 'old') {
+        setStatus('Pick the controller in the browser window to switch it to update mode.', 0.3);
+        const sent = await requestOldControllerBootloader();
+        log.info(`Old-firmware update mode request: ${sent}`);
+        if (sent === 'unsupported') alert('This browser cannot do that. Hold the BOOT button while plugging the controller in instead.');
+        if (sent === 'cancelled') log.info('No controller picked for update mode; carrying on in case it is already a drive');
+      }
     }
-    setStatus('Waiting for the update drive. Choose the RPI-RP2 drive in the next window.', 0.5);
-    alert('Next, choose the drive called RPI-RP2 (or RP2350) when your browser asks for a folder.');
-    const result = await writeUf2ToDrive(uf2, filename);
+    setStatus('Waiting for the update drive (RPI-RP2).', 0.5);
+    const pick = await askStep(
+      'Choose the update drive',
+      'Wait until a drive called RPI-RP2 (or RP2350) appears, then click Choose drive and pick it in the folder window. If no drive appears, unplug the controller and plug it back in while holding its BOOT button.',
+      [
+        { label: 'Choose drive', value: true, primary: true },
+        { label: 'Download the file instead', value: false },
+      ],
+    );
+    const result = pick ? await writeUf2ToDrive(uf2, filename) : 'cancelled';
     log.info(`Writing to the drive: ${result}`);
     if (result === 'written') setStatus(`Installed. The controller restarts as ${preset.product ?? preset.name}.`, 1);
     else {
@@ -828,10 +879,18 @@ function reinstallUf2(bundle: FirmwareBundle) {
     const fw = await fetchBytes(`firmware/${bundle.uf2}`);
     const uf2 = addConfigToUf2(fw, s.stored.main, s.stored.aux, bundle);
     log.info(`Reinstalling firmware ${bundle.version} from a UF2 with the current config (${uf2.length} bytes)`);
-    if (!confirm('The controller restarts into update mode. Then choose the RPI-RP2 drive when your browser asks for a folder.')) return;
+    const go = await askStep('Reinstall firmware', 'The controller restarts into update mode, then you choose its RPI-RP2 drive.', [
+      { label: 'Continue', value: true, primary: true },
+      { label: 'Cancel', value: false },
+    ]);
+    if (!go) return;
     await s.client.bootloader();
     session = undefined;
-    const result = await writeUf2ToDrive(uf2, 'santroller.uf2');
+    const pick = await askStep('Choose the update drive', 'Wait until the drive called RPI-RP2 appears, then click Choose drive and pick it.', [
+      { label: 'Choose drive', value: true, primary: true },
+      { label: 'Download the file instead', value: false },
+    ]);
+    const result = pick ? await writeUf2ToDrive(uf2, 'santroller.uf2') : 'cancelled';
     if (result !== 'written') {
       downloadFile(uf2, 'santroller.uf2');
       setStatus('Downloaded santroller.uf2: copy it onto the RPI-RP2 drive.', 1);
