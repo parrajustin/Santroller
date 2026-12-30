@@ -7,7 +7,7 @@ import type { LiveEvent } from './events';
 import { FakeSantroller } from './fake-device';
 import { checkOta, downloadFile, otaUpdate, requestOldControllerBootloader, writeUf2ToDrive } from './flash';
 import { inputLabel, outputLabel, subtypeLabel, type Legend } from './labels';
-import { DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES, NAME_COLORS, splitNameTag, validateName, withNameTag } from './names';
+import { applyNames, DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES, NAME_COLORS, splitNameTag, validateName, withNameTag } from './names';
 import { Config, root } from './proto';
 import { addConfigToUf2, type FirmwareLayout } from './uf2-config';
 import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, forwardLog, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
@@ -644,28 +644,56 @@ function controllerQuickTest() {
   return h('div', null, profilePicker(render), quickTest({ profile, live, legend, onLive: (l) => liveListeners.push(l) }));
 }
 
+/** Whether a product's settings, renamed, are exactly what the controller has: it was set up as that product with its own name */
+function sameBytes(a: Uint8Array, b: Uint8Array) {
+  return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+
 /** Pick a product and write it: "Erase and Configure" / "Reset to factory" from the old tool */
 function setupCard(s: Session | undefined) {
   if (!presets.length) return null;
   const sections = [...new Set(presets.map((p) => p.section ?? p.name))];
-  const current = s ? presets.find((p) => p.product && p.product === s.config.deviceName) : undefined;
+  const current = s ? presets.find((p) => p.product && p.product === s.config.deviceName) ?? presets.find((p) => sameBytes(applyNames(p.main, { deviceName: s.config.deviceName ?? '', matchProfiles: true }), s.stored.main)) : undefined;
   let section = current?.section ?? sections[0];
+  // The name it shows over USB and Bluetooth: the product's own unless one is typed (or it already has its own)
+  const productOf = (p: LoadedConfigFile) => p.product ?? p.name;
+  let typedName = s && s.config.deviceName && !presets.some((p) => productOf(p) === s.config.deviceName) ? s.config.deviceName : '';
   const r = region(() => {
     const variants = presets.filter((p) => (p.section ?? p.name) === section);
-    const variantSelect = h('select', null, variants.map((p) => h('option', { value: String(presets.indexOf(p)), selected: p === current }, p.product ?? p.name)));
+    const variantSelect = h('select', null, variants.map((p) => h('option', { value: String(presets.indexOf(p)), selected: p === current }, productOf(p))));
     const chosen = () => presets[Number(variantSelect.value)];
-    const actions: Node[] = [];
+    const nameEl = h('input', { type: 'text', maxlength: MAX_NAME_BYTES, value: typedName || productOf(chosen()), autocomplete: 'off' });
+    const errorEl = h('div', { class: 'error-text' });
+    const actions: HTMLButtonElement[] = [];
+    const name = () => nameEl.value.trim();
+    const check = () => {
+      const err = validateName(name());
+      errorEl.textContent = err ?? '';
+      for (const b of actions) b.disabled = busy || !!err;
+    };
+    nameEl.oninput = () => {
+      typedName = nameEl.value === productOf(chosen()) ? '' : nameEl.value;
+      check();
+    };
+    variantSelect.onchange = () => {
+      if (!typedName) nameEl.value = productOf(chosen());
+      check();
+    };
     if (s) {
       actions.push(
-        h('button', { class: 'primary', disabled: busy, onclick: () => applyPreset(chosen()) }, current ? 'Reset to factory' : 'Configure as this product'),
+        h('button', { class: 'primary', onclick: () => applyPreset(chosen(), name()) }, current ? 'Reset to factory' : 'Configure as this product'),
       );
     }
-    actions.push(h('button', { class: s ? '' : 'primary', disabled: busy, onclick: () => eraseAndConfigure(chosen()) }, 'Erase and Configure (install firmware)'));
+    actions.push(h('button', { class: s ? '' : 'primary', onclick: () => eraseAndConfigure(chosen(), name()) }, 'Erase and Configure (install firmware)'));
+    check();
     return h(
       'div',
       null,
       field('Device type', h('select', { onchange: (e: Event) => { section = (e.target as HTMLSelectElement).value; r.refresh(); } }, sections.map((x) => h('option', { value: x, selected: x === section }, x)))),
       field('Device variant', variantSelect),
+      field('Name', nameEl),
+      h('p', { class: 'muted' }, 'What Windows, consoles and phones show over USB and Bluetooth, for example "Polybar Blue". Leave it as the product name if you only have one.'),
+      errorEl,
       h('div', { class: 'row' }, actions),
     );
   });
@@ -678,11 +706,19 @@ function setupCard(s: Session | undefined) {
   );
 }
 
-function applyPreset(preset: LoadedConfigFile) {
+/** The product's settings, named `name` over USB and Bluetooth (every profile gets it too, so both always match) */
+function namedPreset(preset: LoadedConfigFile, name: string) {
+  const main = applyNames(preset.main, { deviceName: name || (preset.product ?? preset.name), matchProfiles: true });
+  log.info(`Product ${preset.product ?? preset.name} named "${name}" for USB and Bluetooth`, { main: main.length });
+  return main;
+}
+
+function applyPreset(preset: LoadedConfigFile, name: string) {
   const s = session;
-  if (!s || !confirm(`Replace this controller's settings with "${preset.product ?? preset.name}"?`)) return;
+  if (!s || !confirm(`Replace this controller's settings with "${preset.product ?? preset.name}", named "${name}"?`)) return;
   log.info(`Applying preset ${preset.product ?? preset.name}`, { main: preset.main.length });
-  void run('Writing product settings…', () => writeConfig({ main: preset.main, aux: s.stored.aux }, `Set up as ${preset.product ?? preset.name}.`));
+  const main = namedPreset(preset, name);
+  void run('Writing product settings…', () => writeConfig({ main, aux: s.stored.aux }, `Set up as ${preset.product ?? preset.name}, named "${name}".`));
 }
 
 /** A step dialog was cancelled: say so instead of leaving the step's own status (eg "Preparing firmware…") up */
@@ -691,15 +727,15 @@ function cancelled() {
   setStatus('Cancelled. Nothing was changed.');
 }
 
-function eraseAndConfigure(preset: LoadedConfigFile) {
+function eraseAndConfigure(preset: LoadedConfigFile, name: string) {
   void run('Preparing firmware…', async () => {
     const bundle = bundleFor(session?.board);
     log.info(`Erase and Configure as ${preset.product ?? preset.name}`, { bundle, connected: !!session });
     if (!bundle) throw new Error('No firmware is bundled with this configurator. Build it and run "npm run firmware" (see README).');
     const fw = await fetchBytes(`firmware/${bundle.uf2}`);
-    const uf2 = addConfigToUf2(fw, preset.main, preset.aux, bundle);
+    const uf2 = addConfigToUf2(fw, namedPreset(preset, name), preset.aux, bundle);
     log.info(`Built the UF2: firmware ${fw.length} bytes + config, ${uf2.length} bytes total`);
-    const filename = `${(preset.product ?? preset.name).replace(/[^A-Za-z0-9 _-]+/g, '').trim()}.uf2`;
+    const filename = `${(name || preset.product || preset.name).replace(/[^A-Za-z0-9 _-]+/g, '').trim()}.uf2`;
     // Get the controller into its UF2 bootloader: this firmware over HID, the old firmware over WebUSB.
     // Each picker runs straight after a button in a step dialog: the firmware download above used up the
     // original click, and the browser refuses pickers without a recent one (SecurityError).
@@ -757,7 +793,7 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
     );
     const result = pick ? await writeUf2ToDrive(uf2, filename) : 'cancelled';
     log.info(`Writing to the drive: ${result}`);
-    if (result === 'written') setStatus(`Installed. The controller restarts as ${preset.product ?? preset.name}.`, 1);
+    if (result === 'written') setStatus(`Installed. The controller restarts as "${name}".`, 1);
     else {
       downloadFile(uf2, filename);
       setStatus(`Downloaded ${filename}: copy it onto the RPI-RP2 drive to install it.`, 1);
