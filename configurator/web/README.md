@@ -89,8 +89,9 @@ npm --prefix configurator/web run package:windows
 Writes `release/Three Pieces Configurator.exe`: Node, `desktop/launcher.cjs` (a small web server on 127.0.0.1)
 and the built app with its firmware, as a Node single executable application (`scripts/package-desktop.mjs`).
 Double-clicking it serves the app and opens it in Edge or Chrome as an app window (WebHID needs Chromium; Edge
-is on every Windows 10/11 PC). Keep its console window open while using it. Options: `--port <n>`,
-`--no-open`, `--verbose` (log every request).
+is on every Windows 10/11 PC). Keep its console window open while using it: it shows the configurator's log, which
+also goes to a log file next to the exe (see *Debug logging*). Options: `--log <level>`, `--log-file <path>`,
+`--port <n>`, `--no-open`, `--verbose` (log every request).
 
 - **The firmware is embedded when you package**, from `public/firmware/` (filled by step 2). Build the firmware
   first, then package; the packager prints which firmware it bundled, or warns that there is none. The exe never
@@ -167,6 +168,13 @@ preset / rename, and any error with its stack. To look at it:
 ```text
 http://localhost:5173/?log=trace
 ```
+
+- **In the Windows app:** the page sends its log to the exe (`POST /__log`, only from the app's own page), which
+  prints it in its console window and appends it, with its own server messages, to `<Tool Name>.log` next to the
+  exe (or in `%TEMP%`; `--log-file <path>` to choose). The file always gets debug and up. `--log <level>` sets
+  what the console shows and opens the page at that level, so it doesn't depend on which port the app got:
+  `"Three Pieces Configurator.exe" --log trace` logs every USB report to both. The log file keeps one previous
+  copy (`.log.old`) once it passes 10 MB.
 
 ## Tests
 

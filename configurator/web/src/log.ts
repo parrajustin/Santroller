@@ -180,3 +180,58 @@ export function captureGlobalErrors() {
   window.addEventListener('error', (e) => log.error(`Uncaught: ${e.message}`, { source: e.filename, line: e.lineno, column: e.colno, stack: e.error?.stack }));
   window.addEventListener('unhandledrejection', (e) => log.error(`Unhandled rejection: ${errorText(e.reason)}`, errorData(e.reason)));
 }
+
+/**
+ * Sends the log to a server as it's written (the desktop app's launcher, POST /__log), entries from before this
+ * was called included: batched, with warnings and errors sent at once. Stops after repeated failures, eg when
+ * the launcher was closed. Returns a function that stops it.
+ */
+export function forwardLog(endpoint: string): () => void {
+  let queue: LogEntry[] = [...entries];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let failures = 0;
+  let stopped = false;
+  const body = (batch: LogEntry[]) =>
+    JSON.stringify({ entries: batch }, (_k, v) => (v instanceof Uint8Array ? `<${v.length} bytes: ${hex(v, 32)}>` : typeof v === 'bigint' ? v.toString() : v));
+  const flush = async () => {
+    timer = undefined;
+    if (stopped || !queue.length) return;
+    const batch = queue.splice(0, 500);
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body(batch), keepalive: batch.length < 50 });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      failures = 0;
+      if (queue.length) void flush();
+    } catch (e) {
+      // Not through the logger: that would queue more entries for the same broken endpoint
+      if (++failures >= 5) {
+        stopped = true;
+        console.warn(`Stopped sending the log to ${endpoint}: ${errorText(e)}`);
+      } else {
+        queue = batch.concat(queue);
+        timer = setTimeout(flush, 1000 * failures);
+      }
+    }
+  };
+  const stop = onLog((entry) => {
+    if (stopped) return;
+    queue.push(entry);
+    if (entry.level === 'error' || entry.level === 'warn') {
+      clearTimeout(timer);
+      void flush();
+    } else if (!timer) timer = setTimeout(flush, 300);
+  });
+  // Whatever is left when the window closes
+  const onHide = () => {
+    if (!stopped && queue.length && typeof navigator !== 'undefined' && navigator.sendBeacon) {
+      navigator.sendBeacon(endpoint, new Blob([body(queue.splice(0))], { type: 'application/json' }));
+    }
+  };
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', onHide);
+  void flush();
+  return () => {
+    stopped = true;
+    stop();
+    if (typeof window !== 'undefined') window.removeEventListener('pagehide', onHide);
+  };
+}

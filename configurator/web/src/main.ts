@@ -10,7 +10,7 @@ import { inputLabel, outputLabel, subtypeLabel, type Legend } from './labels';
 import { DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES, validateName } from './names';
 import { Config, root } from './proto';
 import { addConfigToUf2, type FirmwareLayout } from './uf2-config';
-import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
+import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, forwardLog, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
 import { card, field, h, region } from './ui/dom';
 import { createDefault, messageForm } from './ui/schema-form';
 
@@ -918,4 +918,23 @@ rootStyle.setProperty('--warning', branding.colors.warning);
 rootStyle.setProperty('--error', branding.colors.error);
 log.info(`${branding.toolName} started`, { page: location.href, demo: isDemo, webhid: 'hid' in navigator, webusb: 'usb' in navigator, fileSystemAccess: 'showDirectoryPicker' in window, logLevel: getLevel(), presets: presets.length });
 void loadFirmwareBundle().then(render);
+void connectDesktopLog();
+
+/**
+ * In the desktop app (desktop/launcher.cjs), send the log to it: it prints it in its console window and writes it
+ * to a log file. Its --log option sets the level when the URL doesn't.
+ */
+async function connectDesktopLog() {
+  try {
+    const res = await fetch('/__launcher.json', { cache: 'no-store' });
+    if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return;
+    const launcher = (await res.json()) as { launcher?: boolean; logLevel?: Level | null; logFile?: string | null };
+    if (!launcher.launcher) return;
+    if (launcher.logLevel && !new URLSearchParams(location.search).has('log')) setLevel(launcher.logLevel);
+    forwardLog('/__log');
+    log.info(`Running in the desktop app: the log also goes to its console window${launcher.logFile ? ` and ${launcher.logFile}` : ''}`);
+  } catch {
+    // not the desktop app (the dev server or a static host)
+  }
+}
 render();

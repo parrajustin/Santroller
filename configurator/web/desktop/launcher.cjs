@@ -7,21 +7,77 @@
 // WebHID and WebUSB need a secure context, which http://127.0.0.1 is, and a Chromium browser: on Windows it opens
 // Edge (always installed) or Chrome as an app window, falling back to the default browser.
 //
-// Options: --port <n> (default: the first free one from 5173), --no-open, --verbose (log every request)
+// Logging: the page sends its own debug log here (POST /__log, see src/main.ts), so everything the configurator
+// does (USB reports, saves, firmware updates, errors) shows in this console window and is appended to a log file
+// next to the executable (or in the temp folder when that isn't writable), alongside the server's own messages.
+//
+// Options:
+//   --log <level>      trace | debug | info | warn | error: what the console window shows of the page's log, and
+//                      the page's own level (it opens with ?log=<level>). Default info; the log file always gets
+//                      debug and up (trace too while trace is chosen).
+//   --log-file <path>  where to write the log file
+//   --port <n>         default: the first free one from 5173
+//   --no-open          don't open a browser
+//   --verbose          also log every request
 const http = require('node:http');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const args = process.argv.slice(2);
+const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const verbose = args.includes('--verbose');
 const noOpen = args.includes('--no-open');
-const portArg = args.includes('--port') ? Number(args[args.indexOf('--port') + 1]) : undefined;
+const portArg = option('--port') !== undefined ? Number(option('--port')) : undefined;
+const LEVELS = ['trace', 'debug', 'info', 'warn', 'error'];
+const logLevelArg = option('--log');
+if (logLevelArg !== undefined && !LEVELS.includes(logLevelArg)) {
+  console.error(`--log must be one of ${LEVELS.join(', ')}`);
+  process.exit(2);
+}
+const consoleLevel = logLevelArg || 'info';
 const started = Date.now();
+
+// ---------------------------------------------------------------- log file
+let logFile;
+let logStream;
+const MAX_LOG_BYTES = 10 * 1024 * 1024;
+
+function openLogFile(name) {
+  const candidates = option('--log-file')
+    ? [path.resolve(option('--log-file'))]
+    : [path.join(path.dirname(process.execPath), `${name}.log`), path.join(os.tmpdir(), `${name}.log`)];
+  for (const file of candidates) {
+    try {
+      // Keep one previous log; start a new one when it gets big
+      if (fs.existsSync(file) && fs.statSync(file).size > MAX_LOG_BYTES) fs.renameSync(file, file + '.old');
+      fs.appendFileSync(file, '');
+      logFile = file;
+      logStream = fs.createWriteStream(file, { flags: 'a' });
+      logStream.on('error', () => (logStream = undefined));
+      logStream.write(`\n===== ${new Date().toISOString()} ${name} started: ${process.argv.slice(1).join(' ')} =====\n`);
+      for (const line of early) logStream.write(line + '\n');
+      early = undefined;
+      return;
+    } catch {
+      // not writable (eg Program Files), try the next
+    }
+  }
+}
+
+// Lines from before the file is open (the startup messages) wait here
+let early = [];
+
+function toFile(line) {
+  if (logStream) logStream.write(line + '\n');
+  else if (early) early.push(line);
+}
 
 function log(message) {
   const t = ((Date.now() - started) / 1000).toFixed(1).padStart(6);
   console.log(`[${t}s] ${message}`);
+  toFile(`${new Date().toISOString()} SERVER ${message}`);
 }
 
 // ---------------------------------------------------------------- where the files come from
@@ -52,6 +108,80 @@ if (packaged) {
     process.exit(1);
   }
   log(`Serving ${distDir}`);
+}
+
+openLogFile(packaged ? assetsName() : 'Configurator');
+if (logFile) log(`Log file: ${logFile}`);
+else {
+  early = undefined;
+  log('Could not open a log file; logging to this window only');
+}
+
+function assetsName() {
+  try {
+    return JSON.parse(sea.getAsset('manifest.json', 'utf8')).name.replace(/[^A-Za-z0-9 _-]+/g, '').trim() || 'Configurator';
+  } catch {
+    return 'Configurator';
+  }
+}
+
+// ---------------------------------------------------------------- the page's log
+const RANK = Object.fromEntries(LEVELS.map((l, i) => [l, i]));
+const MAX_LOG_POST = 1024 * 1024;
+
+function stringify(data) {
+  try {
+    return JSON.stringify(data);
+  } catch {
+    return String(data);
+  }
+}
+
+/** One entry of the page's log (src/log.ts LogEntry): to the file always, to the console from --log up */
+function pageEntry(e) {
+  if (!e || typeof e.message !== 'string') return;
+  const level = LEVELS.includes(e.level) ? e.level : 'info';
+  const data = e.data === undefined ? '' : ' ' + stringify(e.data);
+  const when = typeof e.time === 'number' ? new Date(e.time).toISOString() : new Date().toISOString();
+  toFile(`${when} PAGE ${level.toUpperCase().padEnd(5)} [${e.scope}] ${e.message}${data}`);
+  if (RANK[level] >= RANK[consoleLevel]) {
+    const line = `[page ${level}] [${e.scope}] ${e.message}${data.length > 600 ? data.slice(0, 600) + ' …' : data}`;
+    if (level === 'error') console.error(line);
+    else if (level === 'warn') console.warn(line);
+    else console.log(line);
+  }
+}
+
+let serverOrigin = '';
+
+function handleLogPost(req, res) {
+  // Only the configurator page itself: another site open in the browser could otherwise post to 127.0.0.1
+  if (req.headers.origin && req.headers.origin !== serverOrigin) {
+    res.writeHead(403).end();
+    return;
+  }
+  let size = 0;
+  const chunks = [];
+  req.on('data', (c) => {
+    size += c.length;
+    if (size > MAX_LOG_POST) {
+      res.writeHead(413).end();
+      req.destroy();
+      return;
+    }
+    chunks.push(c);
+  });
+  req.on('end', () => {
+    if (res.writableEnded) return;
+    try {
+      const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      for (const e of body.entries || []) pageEntry(e);
+      res.writeHead(204).end();
+    } catch (err) {
+      log(`Bad log post: ${err.message}`);
+      res.writeHead(400).end();
+    }
+  });
 }
 
 function readFile(urlPath) {
@@ -89,6 +219,16 @@ const server = http.createServer((req, res) => {
     urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   } catch {
     res.writeHead(400).end('Bad request');
+    return;
+  }
+  if (urlPath === '/__log' && req.method === 'POST') {
+    handleLogPost(req, res);
+    return;
+  }
+  if (urlPath === '/__launcher.json') {
+    // Tells the page it runs in the desktop app: it then sends its log here
+    const body = JSON.stringify({ launcher: true, logLevel: logLevelArg || null, logFile: logFile || null });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     return;
   }
   if (urlPath.endsWith('/')) urlPath += 'index.html';
@@ -178,8 +318,10 @@ function openBrowser(url) {
 // ---------------------------------------------------------------- start
 listen(portArg ?? 5173, 20)
   .then((port) => {
-    const url = `http://127.0.0.1:${port}/`;
+    serverOrigin = `http://127.0.0.1:${port}`;
+    const url = `${serverOrigin}/${logLevelArg ? `?log=${logLevelArg}` : ''}`;
     log(`Configurator running at ${url}`);
+    log(`The configurator's log shows here from level ${consoleLevel} up${logLevelArg ? '' : ' (more with --log debug or --log trace)'}${logFile ? ', and all of it goes to the log file' : ''}.`);
     log('Keep this window open while you use it; close it (or press Ctrl+C) to quit.');
     if (!noOpen) openBrowser(url);
   })
@@ -191,6 +333,7 @@ listen(portArg ?? 5173, 20)
     } else process.exit(1);
   });
 
+process.on('exit', () => toFile(`${new Date().toISOString()} SERVER stopped`));
 process.on('SIGINT', () => {
   log('Stopping');
   server.close(() => process.exit(0));

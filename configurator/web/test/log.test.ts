@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SantrollerClient } from '../src/client';
 import { FakeSantroller } from '../src/fake-device';
-import { clearLog, formatEntry, getEntries, hex, logText, logger, setLevel } from '../src/log';
+import { clearLog, formatEntry, forwardLog, getEntries, hex, logText, logger, setLevel } from '../src/log';
 
 afterEach(() => {
   setLevel('info');
@@ -56,5 +56,27 @@ describe('protocol logging', () => {
     expect(text).toMatch(/GET ConfigInfo \(0x23\) -> 64 bytes/);
     expect(text).toMatch(/Read the config in \d+ ms, CRC ok/);
     expect(text).toContain('Command disconnect');
+  });
+});
+
+describe('forwarding to the desktop app', () => {
+  it('sends earlier and new entries, errors at once, bytes as text', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const posts: { entries: { level: string; message: string; data?: unknown }[] }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+      posts.push(JSON.parse(init.body));
+      return { ok: true, status: 204 } as Response;
+    }));
+    const log = logger('test');
+    log.info('before');
+    const stop = forwardLog('/__log');
+    await vi.waitFor(() => expect(posts.length).toBe(1));
+    log.error('broke', { bytes: new Uint8Array([1, 2]) });
+    await vi.waitFor(() => expect(posts.length).toBe(2));
+    stop();
+    vi.unstubAllGlobals();
+    expect(posts[0].entries.map((e) => e.message)).toEqual(['before']);
+    expect(posts[1].entries[0]).toMatchObject({ level: 'error', message: 'broke', data: { bytes: '<2 bytes: 01 02>' } });
   });
 });

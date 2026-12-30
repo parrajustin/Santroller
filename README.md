@@ -150,7 +150,18 @@ All of this happens in the browser. Docker isn't used here.
 On Linux, the browser needs permission to open the controller. See the udev rules in
 [configurator/web/README.md](configurator/web/README.md).
 
-**If something goes wrong:** open the configurator with `?log=trace` (for example
+**If something goes wrong in the Windows app:** start it from a terminal with more detail:
+
+```powershell
+& ".\Three Pieces Configurator.exe" --log trace
+```
+
+Everything the configurator does then shows in its console window: every USB report, config reads and
+saves, firmware updates and errors. All of it is also written to `Three Pieces Configurator.log` next to the
+exe, or in `%TEMP%` if that folder isn't writable. The console window shows the log file's path when it
+starts. Send that file with a bug report. `--log debug` gives less detail, and the default is `info`.
+
+**If something goes wrong in the browser version:** open the configurator with `?log=trace` (for example
 http://localhost:5173/?log=trace) to log every USB report, and try again. Then use **Download log** in the
 **Debug log** panel (Backup tab, or the bottom of the start page). The log also shows in the browser console
 (F12). See *Debug logging* in [configurator/web/README.md](configurator/web/README.md).
