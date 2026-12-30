@@ -222,6 +222,12 @@ don't have to find and send the log file (`desktop/remote-log.cjs`).
   code; the RPI-RP2 update drive is marked), from PowerShell on Windows, `/sys/bus/usb` on Linux and
   `system_profiler` on macOS. It shows whether a controller or its update drive reached the computer at all, and
   which driver its interfaces got. `--no-usb-scan` turns it off (`desktop/usb-inventory.cjs`).
+- **Old firmware hints:** a controller on the old Santroller firmware (`1209:2882`) carries its mode in its
+  serial number (the third-from-last character, as the old configurator reads it). The start page then says what
+  to do: in Festival (keyboard) or another console mode it has no config interface, so it has to be replugged
+  without holding buttons (holding the orange fret starts Festival mode on Three Pieces controllers) or put in
+  update mode with BOOT. In Windows or Universal mode it can be switched from Erase and Configure. An RP2040
+  update drive appearing gets a hint too. Desktop app and Mac / Linux archive only.
 - **How the browser sees a device:** a page can't list USB devices (it only sees ones picked for it, which it
   logs at start). **Pick any USB device** and **Pick any HID device** in the Debug log panel open an unfiltered
   picker and log the chosen device's details, or that nothing was picked. For USB they also try to open it and

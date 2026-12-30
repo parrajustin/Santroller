@@ -618,3 +618,8 @@ main:has(.live-layout) {
 /* log upload notice with the support code */
 .support-log { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.8rem; margin: 0.5rem 0; border: 1px solid var(--border, #8884); border-radius: 8px; font-size: 0.9rem; }
 .support-log strong { font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
+
+/* what the desktop app's USB list says about the controller */
+.usb-hint { border-left: 4px solid #e0a030; }
+.usb-hint.ok { border-left-color: #3fae6a; }
+.usb-hint p { margin: 0.4rem 0 0; }

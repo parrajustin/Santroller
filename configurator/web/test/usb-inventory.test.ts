@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { watchUsbDevices, describe: describeDevice, parseDevices, diffDevices, linuxSnapshot, macSnapshot } = require('../desktop/usb-inventory.cjs');
+const { watchUsbDevices, describe: describeDevice, parseDevices, diffDevices, linuxSnapshot, macSnapshot, santrollerHint } = require('../desktop/usb-inventory.cjs');
 
 const controller = { Name: 'Polybar Micro', PNPDeviceID: 'USB\\VID_1209&PID_2882\\ABC', Service: 'usbccgp', Status: 'OK', PNPClass: 'USB' };
 const configItf = { Name: 'Santroller', PNPDeviceID: 'USB\\VID_1209&PID_2882&MI_02\\7&1', Service: 'WINUSB', Status: 'OK', PNPClass: 'USBDevice' };
@@ -96,6 +96,39 @@ describe('USB device list', () => {
     expect(lines[1]).toContain('05e3:0610, "Genesys Logic, Inc. USB Hub"');
     expect(lines[2]).toContain('(USB drive /Volumes/RPI-RP2)');
     expect(lines[2]).toContain('update mode');
+  });
+
+  it('reads the old firmware\'s mode from its serial and says what to do', () => {
+    const festival = one({ Name: 'USB Input Device', PNPDeviceID: 'USB\\VID_1209&PID_2882\\E6642815E36987273:31', Service: 'HidUsb', Status: 'OK', PNPClass: 'HIDClass' });
+    expect(festival.serial).toBe('E6642815E36987273:31');
+    const h = santrollerHint(festival);
+    expect(h).toMatchObject({ mode: 'Keyboard / Festival', switchable: false });
+    expect(h.text).toContain('orange fret');
+    expect(santrollerHint(one({ ...controller, PNPDeviceID: 'USB\\VID_1209&PID_2882\\E6642815E3698727931' }))).toMatchObject({ mode: 'Windows', switchable: true });
+    expect(santrollerHint(one(configItf))).toBeUndefined();
+    expect(santrollerHint(one({ Name: 'RP2 Boot', PNPDeviceID: 'USB\\VID_2E8A&PID_0003\\E0C9125B0D9B', Service: 'usbccgp', Status: 'OK', PNPClass: 'USB' }))).toMatchObject({ mode: 'update' });
+    // Windows-made instance ids aren't serials
+    expect(one({ ...controller, PNPDeviceID: 'USB\\VID_1209&PID_2882\\7&2A1B&0&1' }).serial).toBeUndefined();
+  });
+
+  it('tells onHint when the old firmware comes and goes', async () => {
+    const festival = { Name: 'USB Input Device', PNPDeviceID: 'USB\\VID_1209&PID_2882\\E6642815E36987273:31', Service: 'HidUsb', Status: 'OK', PNPClass: 'HIDClass' };
+    const script = `
+      const out = (l) => console.log('DEVICES ' + JSON.stringify(l));
+      out([]);
+      setTimeout(() => out(${JSON.stringify([festival])}), 50);
+      setTimeout(() => out([]), 150);
+      setTimeout(() => {}, 5000);`;
+    const hints: (string | undefined)[] = [];
+    const lines: string[] = [];
+    const stop = watchUsbDevices((m: string) => lines.push(m), { command: process.execPath, args: ['-e', script], onHint: (h: { mode: string } | undefined) => hints.push(h?.mode) });
+    try {
+      for (let i = 0; i < 60 && hints.length < 2; i++) await new Promise((r) => setTimeout(r, 50));
+    } finally {
+      stop();
+    }
+    expect(hints).toEqual(['Keyboard / Festival', undefined]);
+    expect(lines.some((l) => l.startsWith('Old Santroller firmware: Keyboard / Festival mode (serial E6642815E36987273:31)'))).toBe(true);
   });
 
   it('does nothing on other platforms', () => {

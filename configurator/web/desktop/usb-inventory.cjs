@@ -21,6 +21,36 @@ const MAC_POLL_MS = 3000;
 const MAC_TIMEOUT_MS = 20000;
 const START_TIMEOUT_MS = 20000;
 
+// ---------------------------------------------------------------- the old Santroller firmware
+// Old firmware (1209:2882) puts its mode in the last characters of its serial number, as the old configurator
+// reads it (Santroller.cs): Serial[^3] - '0' is the console type. Only Universal and Windows have the vendor
+// config interface that switches it to update mode; in the others (eg KeyboardMouse, Festival mode on Three
+// Pieces controllers) it is a plain HID device nothing can reconfigure.
+const OLD_MODES = { 0: 'Universal', 1: 'Xbox 360', 2: 'PS3', 3: 'Wii', 4: 'Switch', 5: 'PS4', 6: 'Xbox One', 7: 'PS3 (2)', 8: 'Xbox', 9: 'Windows', 10: 'Keyboard / Festival', 11: 'MIDI', 13: 'Santroller', 14: 'Raphnet', 16: 'Xbox 360 wireless' };
+
+/** For a device-level record of the old firmware: { mode, switchable, text }, else undefined */
+function santrollerHint(d) {
+  if (d.vid === '2e8a' && d.iface === undefined) {
+    return { mode: 'update', switchable: true, text: 'A board in update mode (RPI-RP2) is connected. To install the firmware: Erase and Configure, then "New board, or already a drive (RPI-RP2)", then Choose drive and pick RPI-RP2.' };
+  }
+  if (d.vid !== '1209' || d.pid !== '2882' || d.iface !== undefined || d.drive) return undefined;
+  const serial = d.serial || '';
+  const code = serial.length >= 3 ? serial.charCodeAt(serial.length - 3) - 48 : NaN;
+  const mode = Number.isNaN(code) ? undefined : OLD_MODES[code] || `mode ${code}`;
+  const switchable = code === 0 || code === 9;
+  if (switchable) {
+    return { mode, switchable, text: `Your controller is connected with the old Santroller firmware, in ${mode} mode. To install this firmware: Erase and Configure, then Switch an old-firmware controller, and pick it in the list.` };
+  }
+  return {
+    mode,
+    switchable,
+    text:
+      `Your controller is connected with the old Santroller firmware, but in ${mode || 'a'} mode, which can't be switched to update mode. ` +
+      'Unplug it and plug it back in without holding any buttons (on Three Pieces controllers, holding the orange fret while plugging in starts Festival mode), ' +
+      'or hold its BOOT button while plugging it in.',
+  };
+}
+
 // ---------------------------------------------------------------- describing and diffing
 const hex4 = (v) => (v === undefined || v === null || v === '' ? undefined : String(v).replace(/^0x/i, '').toLowerCase().padStart(4, '0'));
 
@@ -50,17 +80,29 @@ function diffDevices(before, after) {
   return [added, removed, changed];
 }
 
-/** Logs the first snapshot in full, then the differences */
-function makeReporter(log) {
+/** Logs the first snapshot in full, then the differences; `onHint` hears about the old firmware coming and going */
+function makeReporter(log, onHint = () => undefined) {
   let current;
+  const hintFor = (d) => {
+    const hint = santrollerHint(d);
+    if (hint) {
+      log(hint.mode === 'update' ? `Hint: ${hint.text}` : `Old Santroller firmware: ${hint.mode || 'unknown'} mode (serial ${d.serial || '?'}). ${hint.text}`);
+      onHint({ ...hint, device: d.id });
+    }
+  };
   return (next) => {
     if (!current) {
       log(`USB devices connected now: ${next.size} (devices and their interfaces)`);
       for (const d of next.values()) log(`USB device: ${describe(d)}`);
+      for (const d of next.values()) hintFor(d);
     } else {
       const [added, removed, changed] = diffDevices(current, next);
       for (const d of added) log(`USB device plugged in: ${describe(d)}`);
-      for (const d of removed) log(`USB device removed: ${describe(d)}`);
+      for (const d of added) hintFor(d);
+      for (const d of removed) {
+        log(`USB device removed: ${describe(d)}`);
+        if (santrollerHint(d)) onHint(undefined, d.id);
+      }
       for (const d of changed) {
         const old = current.get(d.id);
         log(`USB device changed: ${describe(d)} (was driver ${old.driver || 'none'}, status ${old.status || '?'})`);
@@ -90,8 +132,11 @@ function fromWindows(w) {
   const vid = /VID_([0-9A-F]{4})/i.exec(id);
   const pid = /PID_([0-9A-F]{4})/i.exec(id);
   const mi = /&MI_([0-9A-F]{2})/i.exec(id);
+  // The last part of a device's id is its serial number, unless Windows made one up (those contain '&')
+  const last = id.split('\\').pop();
   return {
     id,
+    serial: !mi && /^USB\\/i.test(id) && last && !last.includes('&') ? last : undefined,
     name: w.Name,
     vid: vid ? vid[1].toLowerCase() : undefined,
     pid: pid ? pid[1].toLowerCase() : undefined,
@@ -203,7 +248,7 @@ function linuxSnapshot(root = '/sys/bus/usb/devices') {
     const pid = hex4(read(parent, 'idProduct'));
     const name = [read(parent, 'manufacturer'), read(parent, 'product')].filter(Boolean).join(' ') || undefined;
     if (m[2] === undefined) {
-      out.set(`usb:${e}`, { id: `usb:${e}`, name, vid, pid, cls: className(read(dir, 'bDeviceClass')), driver: driverOf(dir) });
+      out.set(`usb:${e}`, { id: `usb:${e}`, name, vid, pid, serial: read(dir, 'serial'), cls: className(read(dir, 'bDeviceClass')), driver: driverOf(dir) });
     } else {
       const block = fs.existsSync(path.join(dir, 'host0')) || /^usb-storage|uas$/.test(driverOf(dir) || '');
       out.set(`usb:${e}`, { id: `usb:${e}`, name, vid, pid, iface: parseInt(m[2], 10), cls: className(read(dir, 'bInterfaceClass')), driver: driverOf(dir), drive: block || undefined });
@@ -251,6 +296,7 @@ function macSnapshot(json) {
           name: [vendor && !String(name).includes(vendor) ? vendor : '', name].filter(Boolean).join(' '),
           vid,
           pid,
+          serial: it.serial_num || undefined,
           cls: it.Media ? 'Mass storage' : undefined,
           driver: undefined,
           drive: volumes.length ? volumes.join(' ') : it.Media ? true : undefined,
@@ -308,11 +354,11 @@ function watchMac(log, report) {
  */
 function watchUsbDevices(log, opts = {}) {
   const platform = opts.platform || (opts.args ? 'win32' : process.platform);
-  const report = makeReporter(log);
+  const report = makeReporter(log, opts.onHint);
   if (platform === 'win32') return watchWindows(log, report, opts);
   if (platform === 'linux') return watchLinux(log, report, opts);
   if (platform === 'darwin') return watchMac(log, report);
   return () => undefined;
 }
 
-module.exports = { watchUsbDevices, describe, parseDevices, diffDevices, linuxSnapshot, macSnapshot };
+module.exports = { watchUsbDevices, describe, parseDevices, diffDevices, linuxSnapshot, macSnapshot, santrollerHint };

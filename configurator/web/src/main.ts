@@ -504,6 +504,7 @@ function home() {
       h('div', { class: 'row center' }, h('button', { class: 'primary', disabled: busy, onclick: () => void pickDevice() }, 'Connect controller')),
       isDemo ? null : h('p', { class: 'muted' }, h('a', { href: '?demo' }, 'Try it without a controller')),
     ),
+    usbHintNotice(),
     setupCard(undefined),
     remoteLogNotice(),
     h('details', { class: 'card' }, h('summary', null, 'Debug log'), debugLogCard()),
@@ -1110,7 +1111,10 @@ async function connectDesktopLog() {
     if (!launcher.launcher && !launcher.logSink) return;
     if (launcher.logLevel && !new URLSearchParams(location.search).has('log')) setLevel(launcher.logLevel);
     forwardLog('/__log');
-    if (launcher.launcher) log.info(`Running in the desktop app: the log also goes to its console window${launcher.logFile ? ` and ${launcher.logFile}` : ''}`);
+    if (launcher.launcher) {
+      log.info(`Running in the desktop app: the log also goes to its console window${launcher.logFile ? ` and ${launcher.logFile}` : ''}`);
+      watchUsbHint();
+    }
     if (launcher.remoteLog?.available) {
       remoteLog = launcher.remoteLog;
       log.info(remoteLog.enabled ? `Sending the log to support, session ${remoteLog.session}` : 'Not sending the log to support (turned off)');
@@ -1119,6 +1123,42 @@ async function connectDesktopLog() {
   } catch {
     // a static host: no server takes the log
   }
+}
+
+/** What the desktop app's USB device list says about a connected controller (desktop/usb-inventory.cjs) */
+interface UsbHint {
+  mode?: string;
+  switchable: boolean;
+  text: string;
+  device: string;
+}
+let usbHint: UsbHint | undefined;
+
+/** Polls the desktop app for a hint about the controller it sees, eg the old firmware in Festival mode */
+function watchUsbHint() {
+  let last = '';
+  const poll = async () => {
+    try {
+      const res = await fetch('/__usb-hint.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const { hint } = (await res.json()) as { hint: UsbHint | null };
+      const key = hint ? `${hint.device}|${hint.text}` : '';
+      if (key === last) return;
+      last = key;
+      usbHint = hint ?? undefined;
+      if (hint) log.info(`USB hint from the desktop app: ${hint.text}`, { mode: hint.mode, device: hint.device });
+      if (!session) render();
+    } catch {
+      // the app is closing
+    }
+  };
+  void poll();
+  setInterval(poll, 2000);
+}
+
+function usbHintNotice() {
+  if (!usbHint) return null;
+  return h('section', { class: `card usb-hint${usbHint.switchable ? ' ok' : ''}` }, h('strong', null, usbHint.switchable ? 'Controller found' : 'Controller found, but it needs replugging'), h('p', null, usbHint.text));
 }
 
 interface RemoteLogStatus {

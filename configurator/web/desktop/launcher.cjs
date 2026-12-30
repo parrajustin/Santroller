@@ -255,6 +255,10 @@ const server = http.createServer((req, res) => {
     onEntry: pageEntry,
     onToggle: (on) => log(on ? `Sending the log to support again (session ${remote.session})` : 'Stopped sending the log to support (it is still written to the log file)'),
   })) return;
+  if (urlPath === '/__usb-hint.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ hint: usbHint || null }));
+    return;
+  }
   if (urlPath === '/__launcher.json') {
     // Tells the page it runs in the desktop app: it then sends its log here. While the log goes to support, the
     // page logs everything, every USB report included (unless --log says otherwise), so support gets the detail;
@@ -388,7 +392,17 @@ listen(portArg ?? 5173, 20)
     if (!noOpen) openBrowser(url);
     // Every USB device the computer sees, and changes while running: shows whether a controller or its RPI-RP2 drive
     // reached the PC at all, even when the browser can't see it
-    if (!args.includes('--no-usb-scan')) stopUsbWatch = watchUsbDevices(log);
+    if (!args.includes('--no-usb-scan')) {
+      stopUsbWatch = watchUsbDevices(log, {
+        // For testing on Linux: a fake /sys/bus/usb/devices
+        root: process.env.CONFIGURATOR_USB_SYSFS || undefined,
+        // The page shows it (GET /__usb-hint.json): eg the old firmware in a mode that can't be switched
+        onHint: (hint, removedId) => {
+          if (hint) usbHint = { ...hint, at: Date.now() };
+          else if (usbHint && usbHint.device === removedId) usbHint = undefined;
+        },
+      });
+    }
   })
   .catch((err) => {
     console.error(`Could not start the configurator: ${err.message}`);
@@ -401,6 +415,7 @@ listen(portArg ?? 5173, 20)
 process.on('exit', () => stopUsbWatch());
 process.on('exit', () => toFile(`${new Date().toISOString()} SERVER stopped`));
 let stopUsbWatch = () => undefined;
+let usbHint;
 let quitting = false;
 async function quit() {
   if (quitting) return;
