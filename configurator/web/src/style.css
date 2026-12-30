@@ -675,3 +675,76 @@ main:has(.live-layout) {
 .tag-chip.number { min-width: 2.2rem; justify-content: center; }
 .tag-chip.on { outline: 2px solid var(--accent, #2b9fd8); outline-offset: 1px; font-weight: 600; }
 .tag-chip .swatch { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1px solid #8886; }
+
+/* ---- app frame: sidebar beside the page (3DPCS-style layout) ---- */
+.app-frame { flex: 1; display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 0; }
+.sidebar { position: sticky; top: 0; align-self: start; height: calc(100vh - 52px); display: flex; flex-direction: column; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; }
+.sidebar .top { border-bottom: 1px solid var(--border); padding: 12px 14px; flex-wrap: wrap; }
+.sidebar .top h1 { font-size: 1.05rem; }
+.sidebar .top .logo { width: 36px; height: 36px; }
+.sidebar .badge { margin-left: 0; }
+#sidebar { flex: 1; display: flex; }
+.sidebar-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; min-width: 0; }
+.sidebar-head { display: flex; align-items: baseline; gap: 8px; padding: 0 6px 4px; }
+.sidebar-head strong { font-size: 1rem; }
+.sidebar-add { margin-left: auto; width: 28px; height: 28px; padding: 0; line-height: 1; font-size: 1.1rem; }
+.sidebar-controllers { display: grid; gap: 6px; }
+.side-controller { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px; text-align: left; border: 1px solid transparent; border-radius: 10px; background: transparent; }
+.side-controller:hover:not(:disabled) { background: var(--bg); }
+.side-controller.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--card)); }
+.side-controller:disabled { opacity: 1; }
+.side-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.side-name { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.side-name strong { overflow: hidden; text-overflow: ellipsis; }
+.side-text .muted { font-size: 0.82rem; }
+.version-chip { align-self: flex-start; margin-top: 4px; padding: 1px 7px; border-radius: 5px; font-size: 0.75rem; font-weight: 600; color: #3fae6a; background: color-mix(in srgb, #3fae6a 15%, transparent); font-family: ui-monospace, monospace; }
+.side-empty { padding: 4px 8px; margin: 0; }
+.side-nav { margin-top: auto; display: grid; gap: 2px; padding-top: 12px; border-top: 1px solid var(--border); }
+.side-link { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: transparent; padding: 9px 10px; border-radius: 8px; }
+.side-link:hover { background: var(--bg); }
+.side-link.active { background: var(--bg); color: var(--primary); font-weight: 600; }
+.side-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); font-size: 0.95rem; }
+.side-foot { padding: 8px 10px 0; font-size: 0.8rem; }
+.app-frame > main { max-width: 1080px; width: 100%; margin: 0 auto; grid-template-columns: minmax(0, 1fr); }
+.app-frame > main:has(.live-layout) { max-width: 1280px; }
+
+/* the open controller's header bar */
+.controller-bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.controller-bar-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.controller-bar-text .controller-name strong { font-size: 1.15rem; }
+.controller-bar-text .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.controller-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.save-state { padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.save-state.dirty { color: var(--warning); border-color: var(--warning); }
+
+/* tabs as a segmented bar */
+.app-frame .tabs { border-bottom: none; padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.app-frame .tab.active { background: var(--bg); box-shadow: none; }
+
+/* compatibility page */
+.compat-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.compat-filter { padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; }
+.compat-filter.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.compat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.compat-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.compat-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.compat-text .muted { font-size: 0.82rem; }
+.compat-note { font-style: italic; }
+details.compat-note { font-style: normal; font-size: 0.82rem; margin-top: 2px; }
+details.compat-note summary { cursor: pointer; color: var(--warning); }
+.compat-status { flex: none; padding: 2px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.compat-status.works { color: #3fae6a; background: color-mix(in srgb, #3fae6a 16%, transparent); }
+.compat-status.issues { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); }
+.compat-status.untested { color: var(--muted); background: color-mix(in srgb, var(--muted) 16%, transparent); }
+.compat-status.unsupported { color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
+
+/* narrow windows: the sidebar goes on top */
+@media (max-width: 860px) {
+  .app-frame { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .side-nav { margin-top: 6px; grid-template-columns: repeat(3, 1fr); }
+  .side-link { justify-content: center; flex-direction: column; gap: 4px; font-size: 0.8rem; padding: 6px; }
+  .side-foot { display: none; }
+  .controller-bar { flex-wrap: wrap; }
+  .controller-bar-actions { width: 100%; justify-content: flex-start; }
+}

@@ -11,7 +11,10 @@ import { DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES
 import { Config, root } from './proto';
 import { addConfigToUf2, type FirmwareLayout } from './uf2-config';
 import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, forwardLog, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
-import { controllerList, describeHid, nameBadge, nameDisplay, nameTagPill, quickTest, type ControllerEntry } from './ui/controller-cards';
+import { compatibilityView } from './ui/compatibility-view';
+import { controllerList, describeHid, quickTest, type ControllerEntry } from './ui/controller-cards';
+import { controllerHeader, setSaveState, sidebar, type Page, type SidebarController } from './ui/shell';
+import { version as appVersion } from '../package.json';
 import { card, field, h, region } from './ui/dom';
 import { createDefault, messageForm } from './ui/schema-form';
 import { liveView } from './ui/live-view';
@@ -38,6 +41,7 @@ const log = logger('app');
 const branding = loadBranding();
 const presets = loadPresets();
 const app = document.getElementById('app')!;
+const sidebarEl = document.getElementById('sidebar')!;
 const statusText = document.getElementById('status-text')!;
 const statusBar = document.getElementById('status-bar')!;
 const isDemo = new URLSearchParams(location.search).has('demo');
@@ -70,6 +74,7 @@ type Tab = 'controller' | 'live' | 'buttons' | 'leds' | 'profiles' | 'devices' |
 let session: Session | undefined;
 let busy = false;
 let tab: Tab = 'controller';
+let page: Page = 'controllers';
 let advanced = localStorage.getItem('advanced') === '1';
 let legend: Legend = (localStorage.getItem('legend') as Legend) || 'xbox';
 /** Open a controller as soon as it's plugged in (when none is open) */
@@ -327,7 +332,11 @@ async function refreshKnownDevices(): Promise<HIDDevice[]> {
   const changed = devices.length !== knownDevices.length || devices.some((d, i) => d !== knownDevices[i]);
   knownDevices = devices;
   if (changed) log.debug(`Plugged-in controllers this site may open: ${devices.length}`, devices.map(hidSummary));
-  if (changed && !session) render();
+  // The sidebar lists them while a controller is open; the home page too while none is
+  if (changed) {
+    if (session) renderSidebar();
+    else render();
+  }
   return devices;
 }
 
@@ -459,10 +468,21 @@ async function watch(uid: number) {
 function render() {
   document.getElementById('demo-badge')!.hidden = !isDemo;
   liveListeners = [];
+  renderSidebar();
   if (!session) {
     stopWatching?.();
     stopWatching = undefined;
     watchedUid = undefined;
+  }
+  if (page === 'compatibility') {
+    app.replaceChildren(compatibilityView());
+    return;
+  }
+  if (page === 'log') {
+    app.replaceChildren(h('div', { class: 'stack' }, remoteLogNotice(), debugLogCard()));
+    return;
+  }
+  if (!session) {
     app.replaceChildren(home());
     return;
   }
@@ -500,8 +520,38 @@ function render() {
   if (s.unknownFields.length)
     warnings.push(h('div', { class: 'warn bad' }, 'This config was made by a newer configurator or firmware: it has settings this tool does not know. Editing is off so nothing is lost; update the configurator.'));
   if (s.info.inUseByOtherTool) warnings.push(h('div', { class: 'warn bad' }, 'Another configurator has this controller open.'));
-  app.replaceChildren(nav, ...warnings, h('fieldset', { class: 'view', disabled: busy || s.unknownFields.length > 0 && tab !== 'firmware' && tab !== 'backup' }, view), dirtyBar());
+  const header = controllerHeader({
+    name: currentName(),
+    subtitle: [s.board, `Firmware ${s.version.version}${s.version.build ? ` (build ${s.version.build})` : ''}`, profiles().length ? profiles().map((p) => subtypeLabel(p.opts.deviceToEmulate)).filter((x, i, all) => all.indexOf(x) === i).join(', ') : 'Not set up'].join(' · '),
+    dirty: s.dirty,
+    busy,
+    onRestart: () => void run('Restarting…', async () => { reconnectUntil = Date.now() + RECONNECT_WINDOW_MS; await s.client.reboot(); }),
+    onDisconnect: () => void disconnect(),
+  });
+  app.replaceChildren(header, nav, ...warnings, h('fieldset', { class: 'view', disabled: busy || s.unknownFields.length > 0 && tab !== 'firmware' && tab !== 'backup' }, view), dirtyBar());
   updateDirtyBar();
+}
+
+/** The sidebar: the open controller and the others plugged in, the pages, the version */
+function renderSidebar() {
+  const controllers: SidebarController[] = [];
+  const s = session;
+  if (s) controllers.push({ name: currentName(), detail: `${s.board} · ${(s.device as Partial<HIDDevice>).vendorId !== undefined ? 'USB' : 'Demo'}`, version: s.version.version, active: true });
+  if (isDemo && !s) controllers.push({ name: 'Demo controller', detail: 'Simulated, no USB needed', active: false, open: () => void pickDevice() });
+  for (const d of knownDevices) {
+    if (s && d === s.device) continue;
+    const { name, detail } = describeHid(d);
+    // Opening another controller closes the one that's open (one at a time)
+    controllers.push({ name, detail, active: false, open: () => void (async () => { if (session) await disconnect(); page = 'controllers'; await connect(d); })() });
+  }
+  sidebarEl.replaceChildren(sidebar({
+    controllers,
+    page,
+    busy,
+    version: appVersion,
+    onPage: (p) => { log.debug(`Page ${p}`); page = p; render(); },
+    onAdd: () => { page = 'controllers'; void pickDevice(); },
+  }));
 }
 
 function dirtyBar() {
@@ -517,6 +567,7 @@ function dirtyBar() {
 function updateDirtyBar() {
   const bar = document.getElementById('dirty-bar');
   if (bar) bar.hidden = !session?.dirty;
+  setSaveState(!!session?.dirty);
 }
 
 function controllersCard() {
@@ -553,7 +604,6 @@ function home() {
     usbHintNotice(),
     setupCard(undefined),
     remoteLogNotice(),
-    h('details', { class: 'card' }, h('summary', null, 'Debug log'), debugLogCard()),
   );
 }
 
@@ -566,9 +616,8 @@ function controllerView() {
   return h(
     'div',
     { class: 'stack' },
-    h('section', { class: 'card' },
-      // The name's colour / number tag as a badge and pill, matching the home page's card for this controller
-      h('div', { class: 'controller-head' }, nameBadge(currentName(), 'small'), h('h2', { title: currentName() }, nameDisplay(currentName()).base), nameTagPill(currentName())),
+    card(
+      'Overview',
       s.seller ? h('p', { class: 'muted' }, `Configured by ${s.seller.name}`) : null,
       h('dl', { class: 'facts' },
         h('dt', null, 'USB name'), h('dd', null, eff.usb.join(' / ')),
