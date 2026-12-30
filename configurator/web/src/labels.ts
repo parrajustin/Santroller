@@ -43,6 +43,11 @@ const LEGENDS: Record<Legend, Record<string, string>> = {
   switch: { Gamepad_A: 'B', Gamepad_B: 'A', Gamepad_X: 'Y', Gamepad_Y: 'X', Gamepad_Back: 'Minus', Gamepad_Start: 'Plus', Gamepad_Guide: 'Home', Gamepad_LeftShoulder: 'L', Gamepad_RightShoulder: 'R' },
 };
 
+/** Button names on Xbox / PlayStation / Switch controllers, by GamepadButtonType name */
+export function legendLabels(legend: Legend): Record<string, string> {
+  return LEGENDS[legend];
+}
+
 const GUITAR_SUBTYPES = new Set(['GuitarHeroGuitar', 'RockBandGuitar', 'LiveGuitar']);
 
 function enumName(typeName: string, value: number): string {

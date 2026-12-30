@@ -13,6 +13,7 @@ import { addConfigToUf2, type FirmwareLayout } from './uf2-config';
 import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, forwardLog, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
 import { card, field, h, region } from './ui/dom';
 import { createDefault, messageForm } from './ui/schema-form';
+import { liveView } from './ui/live-view';
 
 // The config interface: HID_USAGE_PAGE_VENDOR (0xFF00), usage 1 (desc_hid_report_config)
 const HID_FILTERS: HIDDeviceFilter[] = [{ usagePage: 0xff00, usage: 0x01 }];
@@ -55,7 +56,7 @@ interface Session {
   seller?: SellerBranding;
 }
 
-type Tab = 'controller' | 'buttons' | 'leds' | 'profiles' | 'devices' | 'settings' | 'firmware' | 'backup';
+type Tab = 'controller' | 'live' | 'buttons' | 'leds' | 'profiles' | 'devices' | 'settings' | 'firmware' | 'backup';
 
 let session: Session | undefined;
 let busy = false;
@@ -335,6 +336,7 @@ function render() {
   const s = session;
   const tabs: [Tab, string, boolean][] = [
     ['controller', 'Controller', true],
+    ['live', 'Live view', profiles().length > 0],
     ['buttons', 'Buttons', profiles().length > 0],
     ['leds', 'LEDs', profiles().length > 0],
     ['profiles', 'Profiles', advanced],
@@ -352,6 +354,7 @@ function render() {
   );
   const view = {
     controller: controllerView,
+    live: liveTabView,
     buttons: buttonsView,
     leds: ledsView,
     profiles: profilesView,
@@ -653,6 +656,18 @@ function detectInto(m: ConfigObject, refreshList: () => void) {
   void s.client.detectPin(analog);
 }
 
+// ---------------------------------------------------------------- live view tab
+function liveTabView() {
+  const profile = profiles()[selectedProfile] ?? profiles()[0];
+  void watch(profile.opts.uid);
+  return h(
+    'div',
+    { class: 'stack' },
+    profilePicker(render),
+    liveView({ profile, live, legend, onLive: (l) => liveListeners.push(l) }),
+  );
+}
+
 // ---------------------------------------------------------------- LEDs tab
 function hex(r = 0, g = 0, b = 0) {
   return '#' + [r, g, b].map((x) => Math.max(0, Math.min(255, x)).toString(16).padStart(2, '0')).join('');
@@ -881,10 +896,10 @@ function debugLogCard() {
     }
     if (pending) return;
     pending = true;
-    requestAnimationFrame(() => {
+    setTimeout(() => {
       pending = false;
       fill();
-    });
+    }, 50);
   });
   const levelSelect = h('select', { onchange: () => { setLevel(levelSelect.value as Level); log.info(`Log level ${levelSelect.value}`); } },
     LEVELS.map((l) => h('option', { value: l, selected: l === getLevel() }, { trace: 'Trace (every USB report)', debug: 'Debug', info: 'Info', warn: 'Warnings', error: 'Errors' }[l])));

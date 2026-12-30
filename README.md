@@ -143,6 +143,9 @@ All of this happens in the browser. Docker isn't used here.
   5. The configurator writes one file: the firmware from step 1 together with that product's settings.
      The controller restarts already set up. If the browser can't write to the drive, the file downloads
      instead. Copy it onto the RPI-RP2 drive yourself.
+- **To check a controller works:** connect it and open **Live view**. A drawing of the controller lights up as
+  you press buttons and move the whammy or tilt, with each binding's values, an event log, and what the PC
+  itself receives.
 - **A controller already on this firmware:** click **Connect controller**. Then:
   - **Firmware → Update firmware** installs the firmware from step 1 over USB and keeps the settings.
   - **Controller → Reset to factory** writes the product's settings again.
