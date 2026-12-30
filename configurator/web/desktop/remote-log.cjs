@@ -22,6 +22,9 @@ const FLUSH_MS = 3000;
 const TIMEOUT_MS = 10000;
 const MAX_FAILURES = 8;
 const PROBE_TIMEOUT_MS = 8000;
+/** Startup checks at most this many times per run, waiting CHECK_RETRY_MS, then twice that, ... between tries */
+const MAX_CHECKS = 5;
+const CHECK_RETRY_MS = 5000;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 /** KEY=value lines; # comments; optional quotes */
@@ -60,6 +63,26 @@ function loadConfig(webDir) {
   const headers = parseHeaders(get('O2_HEADERS'));
   if (get('O2_USER') && get('O2_TOKEN')) headers.Authorization = `Basic ${Buffer.from(`${get('O2_USER')}:${get('O2_TOKEN')}`).toString('base64')}`;
   return { url: url.replace(/\/+$/, ''), org: get('O2_ORG') || 'default', stream: get('O2_STREAM') || 'configurator', headers };
+}
+
+/**
+ * True when the answer means the credentials themselves were refused (revoked or wrong), so asking again can't help:
+ *   - Cloudflare Access sending the request to its login page (a redirect to <team>.cloudflareaccess.com)
+ *   - Cloudflare Access's own block page: 401/403 as HTML, or mentioning Cloudflare Access
+ *   - HTTP 401 from OpenObserve itself (basic auth refused)
+ * An OpenObserve 403 (JSON, eg no access to that stream) or 5xx is not counted: those can be fixed on the server.
+ */
+function credentialsRejected(status, headers, body) {
+  const location = headers.get('location') || '';
+  if (status >= 300 && status < 400) return /cloudflareaccess\.com|\/cdn-cgi\/access\//i.test(location);
+  if (status === 401) return true;
+  if (status === 403) return /text\/html/i.test(headers.get('content-type') || '') || /cloudflare ?access|cloudflareaccess/i.test(body);
+  return false;
+}
+
+/** Identifies the destination and credentials (not reversible), so a new build with new credentials is checked again */
+function credentialsId(config) {
+  return crypto.createHash('sha256').update(JSON.stringify([config.url, config.org, config.stream, config.headers])).digest('hex').slice(0, 16);
 }
 
 function stringify(data) {
@@ -101,9 +124,17 @@ function scrub(text) {
  * With `fallbackFile` (the desktop launcher): `probe()` checks at startup that the server takes a record, and when it
  * refuses (an HTTP error, or no connection at all), or uploads later fail MAX_FAILURES times, the records go to that
  * file instead, one JSON record per line, the same records that would have been sent, so the user can send the file
- * to support. Until the probe has answered, records wait in the queue.
+ * to support. Until the first check has answered, records wait in the queue. A failed check is tried again with
+ * exponential backoff (retryDelayMs, then 2x, 4x, ...), MAX_CHECKS times in all; a later pass switches back to
+ * uploading. After the last failure it stops checking for good: the server is only asked again when the app restarts,
+ * so a down server isn't hammered by every running copy.
+ *
+ * Credentials refused (credentialsRejected: eg the Cloudflare Access service token was revoked): it stops at once, no
+ * retries, and with `stateFile` saves that answer with meta.version and a credentials id. Later runs with the same
+ * version and credentials read it and don't contact the server at all; an update that ships new credentials (a new
+ * version, or new credentials) checks again.
  */
-function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => console.log(m), fallbackFile }) {
+function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => console.log(m), fallbackFile, stateFile, retryDelayMs = CHECK_RETRY_MS }) {
   const remote = {
     config,
     enabled: !!config && enabled,
@@ -113,7 +144,13 @@ function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => conso
     fileStream: undefined,
     fileBytes: 0,
     probing: false,
-    /** Settles when the latest probe has answered (resolved at once when none ran) */
+    /** Startup checks made so far this run (never more than MAX_CHECKS) */
+    checks: 0,
+    checkTimer: undefined,
+    stateFile,
+    /** Set when the credentials were refused, now or (from stateFile) by an earlier run of this version */
+    revoked: undefined,
+    /** Settles when the first startup check has answered (resolved at once when none ran) */
     probeDone: Promise.resolve(true),
     session: crypto.randomBytes(4).toString('hex').toUpperCase(),
     queue: [],
@@ -153,40 +190,119 @@ function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => conso
      * Startup check: posts one record and waits for the answer. Refused or unreachable, with a fallbackFile: switches
      * to writing the file. Returns true when uploading works.
      */
+    /** Starts the startup checks; resolves with the first check's answer (retries go on in the background) */
     probe() {
-      this.probeDone = this.runProbe();
-      return this.probeDone;
-    },
-
-    async runProbe() {
-      if (!this.enabled) return false;
+      if (this.checks || this.revoked) return this.probeDone;
+      const saved = this.readState();
+      if (saved) {
+        this.revoked = saved;
+        say(`Not contacting the support server: it refused this version's log credentials on ${saved.at} (${saved.status}). Saved in ${this.stateFile}; an update with new credentials checks again.`);
+        if (this.fallbackFile) this.useFile(`the support server refused this version's credentials on ${saved.at}`);
+        else this.setEnabled(false);
+        this.probeDone = Promise.resolve(false);
+        return this.probeDone;
+      }
       this.probing = true;
       clearTimeout(this.timer);
       this.timer = undefined;
-      const check = { _timestamp: Date.now() * 1000, session: this.session, source: 'upload', level: 'info', scope: 'upload', message: 'Log upload check', ...meta };
-      let ok = false;
+      this.probeDone = this.check().finally(() => {
+        this.probing = false;
+        if (this.mode === 'remote' && this.enabled && this.queue.length) void this.flush();
+      });
+      return this.probeDone;
+    },
+
+    /** One check: posts a record and waits for the answer */
+    async check() {
+      this.checkTimer = undefined;
+      if (!this.enabled || this.checks >= MAX_CHECKS) return false;
+      this.checks++;
+      const check = { _timestamp: Date.now() * 1000, session: this.session, source: 'upload', level: 'info', scope: 'upload', message: `Log upload check ${this.checks}`, ...meta };
       try {
         const res = await fetch(this.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...config.headers },
           body: JSON.stringify([check]),
           signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+          redirect: 'manual',
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
-        ok = true;
-        say(`Log upload check passed (session ${this.session})`);
+        if (!res.ok) {
+          const body = await res.text().catch(() => '');
+          if (credentialsRejected(res.status, res.headers, body)) {
+            this.credentialsRefused(res, body);
+            return false;
+          }
+          throw new Error(`HTTP ${res.status} ${body.slice(0, 200)}`);
+        }
       } catch (err) {
         // fetch's own message is just "fetch failed"; the cause says why (ECONNREFUSED, ENOTFOUND, a TLS error, ...)
         const cause = err && err.cause;
         const detail = cause && (cause.code || (cause.errors && cause.errors[0] && cause.errors[0].code) || cause.message);
         const reason = detail ? `${err.message} (${detail})` : err.message;
-        say(`Log upload check failed: ${reason}`);
+        say(`Log upload check ${this.checks}/${MAX_CHECKS} failed: ${reason}`);
         if (this.fallbackFile) this.useFile(`the support server refused the log at startup: ${reason}`);
-      } finally {
-        this.probing = false;
+        if (this.checks < MAX_CHECKS) {
+          const wait = retryDelayMs * 2 ** (this.checks - 1);
+          say(`Checking the support server again in ${Math.round(wait / 1000)}s`);
+          this.checkTimer = setTimeout(() => void this.check(), wait);
+          if (this.checkTimer.unref) this.checkTimer.unref();
+        } else {
+          say(`Stopped checking the support server after ${MAX_CHECKS} tries; it is checked again when the app restarts.${this.mode === 'file' ? ` The log keeps going to ${this.fallbackFile}.` : ''}`);
+        }
+        return false;
       }
-      if (this.mode === 'remote' && this.enabled && this.queue.length) void this.flush();
-      return ok;
+      say(`Log upload check passed (session ${this.session})`);
+      // A retry got through: upload from now on (what is in the file stays there)
+      if (this.mode === 'file') {
+        this.mode = 'remote';
+        this.writeFile([{ _timestamp: Date.now() * 1000, session: this.session, source: 'upload', level: 'info', scope: 'upload', message: 'The support server answered; later entries are uploaded instead', ...meta }]);
+        if (this.fileStream) this.fileStream.end();
+        this.fileStream = undefined;
+        this.fileBytes = 0;
+        say(`Uploading the log again; what was logged before is in ${this.fallbackFile}`);
+        if (this.queue.length) void this.flush();
+      }
+      return true;
+    },
+
+    /** The credentials were refused: stop contacting the server for good, and remember it for this version */
+    credentialsRefused(res, body) {
+      clearTimeout(this.checkTimer);
+      this.checkTimer = undefined;
+      clearTimeout(this.timer);
+      this.timer = undefined;
+      this.checks = MAX_CHECKS;
+      const where = res.headers.get('location') ? ` -> ${res.headers.get('location').split('?')[0]}` : '';
+      this.revoked = {
+        version: meta.version || 'unknown',
+        credentials: credentialsId(config),
+        at: new Date().toISOString(),
+        status: `HTTP ${res.status}${where}`,
+        response: { status: res.status, location: res.headers.get('location') || undefined, contentType: res.headers.get('content-type') || undefined, server: res.headers.get('server') || undefined, cfRay: res.headers.get('cf-ray') || undefined, body: body.slice(0, 2000) },
+      };
+      say(`The support server refused the log credentials (${this.revoked.status}); they were probably revoked. Not contacting it again with this version.`);
+      if (this.stateFile) {
+        try {
+          fs.writeFileSync(this.stateFile, JSON.stringify(this.revoked, null, 2) + '\n');
+          say(`Saved that answer to ${this.stateFile}; delete it to make this version check again`);
+        } catch (e) {
+          say(`Could not save ${this.stateFile}: ${e.message}`);
+        }
+      }
+      if (this.fallbackFile) this.useFile(`the support server refused the log credentials (${this.revoked.status})`);
+      else this.setEnabled(false);
+    },
+
+    /** An earlier run's refusal for this same version and credentials, or undefined */
+    readState() {
+      if (!this.stateFile) return undefined;
+      try {
+        const saved = JSON.parse(fs.readFileSync(this.stateFile, 'utf8'));
+        if (saved && saved.version === (meta.version || 'unknown') && saved.credentials === credentialsId(config)) return saved;
+      } catch {
+        // none, or unreadable: check as usual
+      }
+      return undefined;
     },
 
     /** Writes the queue, and from now on every record, to fallbackFile */
@@ -244,8 +360,17 @@ function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => conso
           headers: { 'Content-Type': 'application/json', ...config.headers },
           body: JSON.stringify(batch),
           signal: AbortSignal.timeout(TIMEOUT_MS),
+          redirect: 'manual',
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+        if (!res.ok) {
+          const body = await res.text().catch(() => '');
+          if (credentialsRejected(res.status, res.headers, body)) {
+            this.queue = batch.concat(this.queue);
+            this.credentialsRefused(res, body);
+            return;
+          }
+          throw new Error(`HTTP ${res.status} ${body.slice(0, 200)}`);
+        }
         if (!this.sent) say(`Log upload working (session ${this.session})`);
         this.sent += batch.length;
         this.failures = 0;
@@ -279,6 +404,8 @@ function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => conso
         if (this.inFlight) await new Promise((r) => setTimeout(r, 50));
         else await this.flush();
       }
+      clearTimeout(this.checkTimer);
+      this.checkTimer = undefined;
       if (this.fileStream) await new Promise((r) => this.fileStream.end(r));
     },
 
@@ -286,16 +413,11 @@ function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => conso
       if (!config) return;
       this.enabled = on;
       if (on) this.failures = 0;
-      // Turned back on while saving to the file: try the server again (the file keeps what it has)
-      if (on && this.mode === 'file') {
-        this.mode = 'remote';
-        if (this.fileStream) this.fileStream.end();
-        this.fileStream = undefined;
-        this.fileBytes = 0;
-        return this.probe();
-      }
+      // Turned back on while saving to the file: it keeps saving (the server is only checked at startup)
       if (!on) {
         this.queue = [];
+        clearTimeout(this.checkTimer);
+        this.checkTimer = undefined;
         clearTimeout(this.timer);
         this.timer = undefined;
       }
@@ -304,6 +426,7 @@ function createRemoteLog({ config, meta = {}, enabled = true, say = (m) => conso
     status() {
       if (!config) return { available: false };
       const s = { available: true, enabled: this.enabled, session: this.session, sent: this.sent, mode: this.mode };
+      if (this.revoked) s.revoked = true;
       if (this.mode === 'file') s.savedTo = scrub(this.fallbackFile);
       return s;
     },
@@ -349,7 +472,6 @@ function handleLogRequest(req, res, { remote, allowedOrigin, onEntry, onToggle }
       return;
     }
     if (url === '/__remote-log') {
-      // Turning it back on after a refusal checks the server again; answer once that check has
       void Promise.resolve(remote.setEnabled(!!body.enabled)).then(() => {
         if (onToggle) onToggle(remote.enabled);
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(remote.status()));
@@ -366,4 +488,4 @@ function handleLogRequest(req, res, { remote, allowedOrigin, onEntry, onToggle }
   return true;
 }
 
-module.exports = { loadConfig, createRemoteLog, handleLogRequest, scrub, parseHeaders, parseEnvFile };
+module.exports = { loadConfig, createRemoteLog, handleLogRequest, scrub, parseHeaders, parseEnvFile, credentialsRejected };

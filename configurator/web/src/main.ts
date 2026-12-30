@@ -1264,6 +1264,8 @@ interface RemoteLogStatus {
   /** 'file' when the support server refused the log and it is saved to `savedTo` instead */
   mode?: 'remote' | 'file';
   savedTo?: string;
+  /** the server refused the log credentials (eg revoked); this version won't try again */
+  revoked?: boolean;
 }
 let remoteLog: RemoteLogStatus | undefined;
 
@@ -1288,11 +1290,8 @@ function remoteLogNotice() {
     !remoteLog.enabled
       ? h('span', null, 'The log is not being sent to support.')
       : remoteLog.mode === 'file'
-        ? h('span', null, 'The support server could not be reached, so your log is saved to ', h('code', null, remoteLog.savedTo ?? ''), '. Send that file to support with code ', h('strong', null, remoteLog.session ?? ''), '.')
+        ? h('span', null, 'The support server could not be reached, so your log is saved to ', h('code', null, remoteLog.savedTo ?? ''), '. Send that file to support with code ', h('strong', null, remoteLog.session ?? ''), remoteLog.revoked ? '. This version can no longer send logs; an update will fix that.' : '. It tries the server again when you restart the app.')
         : h('span', null, 'Your log is sent to support. Support code: ', h('strong', null, remoteLog.session ?? ''), ' (give them this code)'),
-    remoteLog.enabled && remoteLog.mode === 'file'
-      ? h('button', { class: 'small', onclick: () => void setRemoteLog(true) }, 'Try sending again')
-      : null,
     h('button', { class: 'small', onclick: () => void setRemoteLog(!remoteLog?.enabled) }, remoteLog.enabled ? (remoteLog.mode === 'file' ? 'Stop saving' : 'Stop sending') : 'Send to support'),
   );
 }

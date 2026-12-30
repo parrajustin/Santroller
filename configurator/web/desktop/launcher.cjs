@@ -28,6 +28,8 @@
 // folder and user name are replaced before sending. Sending never blocks the app. At startup it checks that the
 // server takes the log; when the server refuses it (or can't be reached), or uploads later keep failing, the same
 // records are written to "<name> support log.jsonl" next to the log file instead, for the user to send to support.
+// A failed check is retried with backoff, 5 times at most per run. Credentials refused (a revoked service token):
+// no retries, and "<name> log upload.json" remembers it so this version never asks again.
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -174,7 +176,11 @@ else {
 
 // When the support server refuses the log (checked now, at startup), the records go to this file instead, next to
 // the log file, for the user to send to support by hand
-remote.fallbackFile = path.join(logFile ? path.dirname(logFile) : os.tmpdir(), `${appName} support log.jsonl`);
+const logDir = logFile ? path.dirname(logFile) : os.tmpdir();
+remote.fallbackFile = path.join(logDir, `${appName} support log.jsonl`);
+// When the server refuses the credentials themselves (eg a revoked Cloudflare Access service token), that answer is
+// saved here with this version, so later runs of this version don't contact the server; an update checks again
+remote.stateFile = path.join(logDir, `${appName} log upload.json`);
 if (!remote.config) log('Log upload: not set up in this build (the log stays on this PC)');
 else if (remote.enabled) {
   log(`Support session: ${remote.session}. The log is sent to support so problems can be looked into; give them this code. Start with --no-send-logs to turn it off.`);
