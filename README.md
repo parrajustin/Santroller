@@ -28,6 +28,48 @@ On Windows in PowerShell:
 powershell -ExecutionPolicy Bypass -File tools\docker\build.ps1 firmware
 ```
 
+#### On Windows, step by step
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) with its default (WSL 2)
+   setting. Start it and wait until it says the engine is running.
+2. Install [Git for Windows](https://git-scm.com/download/win) and clone the repo:
+
+   ```powershell
+   git clone https://github.com/parrajustin/Santroller.git
+   ```
+
+   ```powershell
+   cd Santroller
+   ```
+
+   You don't need to fetch the submodules: the build checks them out inside Docker. The default line-ending
+   setting (CRLF) is fine too.
+3. Build the firmware from the repo folder in PowerShell:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\docker\build.ps1 firmware
+   ```
+
+   - `-ExecutionPolicy Bypass` lets this one script run without changing Windows' script policy.
+   - The first run downloads about 1 GB (the build image and the Pico SDK) and takes a while. Later runs only
+     rebuild what changed.
+   - It ends with `copied pico_w_compat firmware ... to /src/configurator/web/public/firmware/` and `done`.
+   - If it says Docker isn't running, start Docker Desktop and try again.
+4. Continue with step 2 below. To make the Windows app, also install [Node.js](https://nodejs.org/) (LTS)
+   and run:
+
+   ```powershell
+   npm --prefix configurator/web install
+   ```
+
+   ```powershell
+   npm --prefix configurator/web run package:windows
+   ```
+
+   The app is written to `configurator\web\release\Three Pieces Configurator.exe`.
+
+In Git Bash, `tools/docker/build.sh firmware` does the same as `build.ps1`.
+
 The command:
 - copies the source into a Docker volume, checks out the submodules there and builds the firmware in a
   container, so Windows line endings and slow shared folders don't matter, and later builds are incremental;
