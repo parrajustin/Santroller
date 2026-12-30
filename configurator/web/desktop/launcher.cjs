@@ -40,6 +40,11 @@ if (packaged) {
   const manifest = JSON.parse(sea.getAsset('manifest.json', 'utf8'));
   assets = new Map(Object.entries(manifest.files));
   log(`${manifest.name} ${manifest.version}: ${assets.size} files embedded (built ${manifest.built})`);
+  // The firmware was copied in when the exe was packaged; it isn't read from disk
+  const boards = Object.values(manifest.firmware || {});
+  log(boards.length
+    ? `Firmware inside: ${boards.map((b) => `${b.board} ${b.version} (build ${b.build})`).join(', ')}`
+    : 'No firmware inside: this exe was packaged before the firmware was built, so it cannot flash controllers');
 } else {
   distDir = path.resolve(__dirname, '..', 'dist');
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {

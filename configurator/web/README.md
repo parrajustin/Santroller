@@ -92,7 +92,10 @@ Double-clicking it serves the app and opens it in Edge or Chrome as an app windo
 is on every Windows 10/11 PC). Keep its console window open while using it. Options: `--port <n>`,
 `--no-open`, `--verbose` (log every request).
 
-- Build the firmware first (step 2), or the app can't flash controllers; the packager warns.
+- **The firmware is embedded when you package**, from `public/firmware/` (filled by step 2). Build the firmware
+  first, then package; the packager prints which firmware it bundled, or warns that there is none. The exe never
+  reads firmware from disk: it's self-contained and runs from anywhere. Rebuild the firmware, then package
+  again, to ship a newer one.
 - It builds on Windows with the installed Node, or on Linux and macOS by downloading the same version's official
   `node.exe` from nodejs.org (checked against its SHASUMS256.txt) into `.cache/`.
 - `npm run package:desktop -- host` builds one for the current OS instead, to test the packaging.

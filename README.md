@@ -66,7 +66,8 @@ powershell -ExecutionPolicy Bypass -File tools\docker\build.ps1 firmware
    npm --prefix configurator/web run package:windows
    ```
 
-   The app is written to `configurator\web\release\Three Pieces Configurator.exe`.
+   The app is written to `configurator\web\release\Three Pieces Configurator.exe`. It contains the firmware
+   built in step 3. Package after building the firmware, and package again whenever you rebuild it.
 
 In Git Bash, `tools/docker/build.sh firmware` does the same as `build.ps1`.
 
@@ -105,7 +106,19 @@ npm --prefix configurator/web install && npm --prefix configurator/web run packa
 ```
 
 This writes `configurator/web/release/Three Pieces Configurator.exe` (about 90 MB). It bundles Node, a small
-local web server, the web app and the firmware from step 1. Double-clicking it starts the server on
+local web server, the web app and the firmware from step 1.
+
+**The firmware is copied into the exe when you package it**, from `configurator/web/public/firmware/`, which
+step 1 fills. So on the machine that builds the exe the order is:
+
+1. Build the firmware (step 1).
+2. Package the exe.
+
+The exe doesn't look for firmware anywhere when it runs. Once built, it's a single self-contained file you
+can put in any folder or copy to any PC, without `build-fw/` or the repo. If you package before step 1, the
+exe has no firmware: the packager warns, and in the app **Erase and Configure** and **Update firmware**
+say no firmware is bundled. To ship newer firmware, run step 1 again and then package again. The exe's
+Firmware tab, and its console window on start, show which firmware build it contains. Double-clicking it starts the server on
 127.0.0.1 and opens the configurator in Edge or Chrome. The person using it needs nothing else installed.
 It builds on Windows, Linux or macOS; elsewhere than Windows it downloads the official Node `node.exe`
 first. The exe isn't code signed, so Windows SmartScreen may warn the first time (More info → Run anyway).
