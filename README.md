@@ -123,6 +123,18 @@ Firmware tab, and its console window on start, show which firmware build it cont
 It builds on Windows, Linux or macOS; elsewhere than Windows it downloads the official Node `node.exe`
 first. The exe isn't code signed, so Windows SmartScreen may warn the first time (More info → Run anyway).
 
+**Or for macOS and Linux (advanced users):** after step 1, build an archive that runs with the Node.js installed
+on the computer, with no code signing needed:
+
+```bash
+npm --prefix configurator/web run package:unix
+```
+
+It writes `configurator/web/release/three-pieces-configurator-<version>-unix.tar.gz`. On the Mac or Linux
+computer, unpack it and run `./three-pieces-configurator-<version>/run.sh` (it needs Node.js 20 or newer, for
+example `brew install node`, and Chrome or Edge). See *Package it for macOS and Linux* in
+[configurator/web/README.md](configurator/web/README.md).
+
 To host it for other people, build a static site and serve `configurator/web/dist/` from any https host.
 Those people need only the web page: no Docker and no command line.
 

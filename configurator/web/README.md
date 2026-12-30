@@ -103,6 +103,36 @@ also goes to a log file next to the exe (see *Debug logging*). Options: `--log <
 - It isn't code signed (node.exe's signature is removed, since adding the app would break it), so SmartScreen
   may warn: More info → Run anyway.
 
+### 5. Package it for macOS and Linux (optional, for advanced users)
+
+```bash
+npm --prefix configurator/web run package:unix
+```
+
+Writes `release/three-pieces-configurator-<version>-unix.tar.gz` (about 1.5 MB, `scripts/package-unix.mjs`): the
+built app with its firmware, the launcher as one script, and `run.sh`. It runs with the **Node.js already
+installed** on the computer (20 or newer), so nothing is compiled or code signed, and one archive works on Intel
+and Apple Silicon Macs and on any Linux. Build the firmware first, as for the exe.
+
+On the Mac or Linux computer:
+
+```bash
+tar -xzf three-pieces-configurator-<version>-unix.tar.gz
+```
+
+```bash
+./three-pieces-configurator-<version>/run.sh
+```
+
+- It opens Chrome, Edge, Brave, Chromium, Vivaldi or Arc as an app window, or the default browser with a warning
+  (Safari and Firefox can't talk to USB controllers). It takes the same options as the exe (`--log trace`,
+  `--no-open`, `--port`, `--no-send-logs`, `--no-usb-scan`).
+- The log goes to the terminal and to `<Tool Name>.log` in the unpacked folder, and to support like the exe's
+  (a log destination in `.env.local` goes into the archive's `manifest.json`, readable by anyone with it).
+- It lists the computer's USB devices like the exe: from `/sys/bus/usb/devices` on Linux and `system_profiler`
+  on macOS.
+- Linux still needs the udev rules from step 3.
+
 ## What it does
 
 Like the old branded tool, customers see a simple view; the **Advanced** switch shows everything else.
@@ -187,10 +217,11 @@ don't have to find and send the log file (`desktop/remote-log.cjs`).
   `<O2_URL>/api/<O2_ORG>/<O2_STREAM>/_json`, each record tagged with `session` = that code, plus `level`,
   `scope`, `message`, `data`, `source` (`page` or `server`), `app`, `version` and `os`. In OpenObserve, search the
   stream for `session='0BD9532F'`. While sending is on, the page logs everything (trace, every USB report).
-- **Every USB device:** on Windows the exe also logs each USB device and interface the PC sees when it starts,
+- **Every USB device:** the exe and the Mac / Linux archive also log each USB device and interface the computer sees when it starts,
   and each one plugged in, removed or changing driver while it runs (VID:PID, name, class, driver, problem
-  code; the RPI-RP2 update drive is marked). It shows whether a controller or its update drive reached the PC
-  at all, and which driver its interfaces got. `--no-usb-scan` turns it off (`desktop/usb-inventory.cjs`).
+  code; the RPI-RP2 update drive is marked), from PowerShell on Windows, `/sys/bus/usb` on Linux and
+  `system_profiler` on macOS. It shows whether a controller or its update drive reached the computer at all, and
+  which driver its interfaces got. `--no-usb-scan` turns it off (`desktop/usb-inventory.cjs`).
 - **How the browser sees a device:** a page can't list USB devices (it only sees ones picked for it, which it
   logs at start). **Pick any USB device** and **Pick any HID device** in the Debug log panel open an unfiltered
   picker and log the chosen device's details, or that nothing was picked. For USB they also try to open it and

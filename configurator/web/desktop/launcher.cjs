@@ -58,7 +58,7 @@ const MAX_LOG_BYTES = 10 * 1024 * 1024;
 function openLogFile(name) {
   const candidates = option('--log-file')
     ? [path.resolve(option('--log-file'))]
-    : [path.join(path.dirname(process.execPath), `${name}.log`), path.join(os.tmpdir(), `${name}.log`)];
+    : [path.join(packaged ? path.dirname(process.execPath) : bundle ? bundleDir : os.tmpdir(), `${name}.log`), path.join(os.tmpdir(), `${name}.log`)];
   for (const file of candidates) {
     try {
       // Keep one previous log; start a new one when it gets big
@@ -116,6 +116,18 @@ try {
 }
 const packaged = !!(sea && sea.isSea && sea.isSea());
 
+/** The Mac / Linux archive's manifest.json, next to this script (see scripts/package-unix.mjs) */
+const bundleDir = __dirname;
+let bundle;
+if (!packaged) {
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(bundleDir, 'manifest.json'), 'utf8'));
+    if (m && m.bundle) bundle = m;
+  } catch {
+    // not the archive: run from the repo
+  }
+}
+
 /** The manifest the packager embeds: url path -> asset key */
 let assets = new Map();
 let distDir;
@@ -129,6 +141,19 @@ if (packaged) {
   log(boards.length
     ? `Firmware inside: ${boards.map((b) => `${b.board} ${b.version} (build ${b.build})`).join(', ')}`
     : 'No firmware inside: this exe was packaged before the firmware was built, so it cannot flash controllers');
+} else if (bundle) {
+  // The Mac / Linux archive (npm run package:unix): run.sh, this script, manifest.json and the app in app/
+  distDir = path.join(bundleDir, 'app');
+  if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+    console.error(`The app is missing from ${distDir}; unpack the whole archive again.`);
+    process.exit(1);
+  }
+  startRemote(bundle.remoteLog, { app: bundle.name, version: bundle.version, os: `${process.platform} ${os.release()} ${process.arch}` });
+  log(`${bundle.name} ${bundle.version} (built ${bundle.built}), running on Node ${process.version}`);
+  const boards = Object.values(bundle.firmware || {});
+  log(boards.length
+    ? `Firmware inside: ${boards.map((b) => `${b.board} ${b.version} (build ${b.build})`).join(', ')}`
+    : 'No firmware inside: this was packaged before the firmware was built, so it cannot flash controllers');
 } else {
   distDir = path.resolve(__dirname, '..', 'dist');
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
@@ -144,7 +169,7 @@ else if (remote.enabled) {
   void remote.flush();
 } else log('Log upload is off (--no-send-logs)');
 
-openLogFile(packaged ? assetsName() : 'Configurator');
+openLogFile(packaged ? assetsName() : bundle ? String(bundle.name).replace(/[^A-Za-z0-9 _-]+/g, '').trim() || 'Configurator' : 'Configurator');
 if (logFile) log(`Log file: ${logFile}`);
 else {
   early = undefined;
@@ -301,6 +326,21 @@ function windowsBrowser() {
   return candidates.find(exists);
 }
 
+/** A Chromium browser on macOS, as an app bundle name for `open -a` */
+function macBrowser() {
+  const apps = ['Google Chrome', 'Microsoft Edge', 'Brave Browser', 'Chromium', 'Vivaldi', 'Arc'];
+  const dirs = ['/Applications', path.join(os.homedir(), 'Applications')];
+  for (const app of apps) for (const dir of dirs) if (fs.existsSync(path.join(dir, `${app}.app`))) return app;
+  return undefined;
+}
+
+/** A Chromium browser on Linux, from PATH */
+function linuxBrowser() {
+  const names = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable', 'brave-browser', 'brave', 'vivaldi'];
+  for (const dir of (process.env.PATH || '').split(':')) for (const n of names) if (dir && exists(path.join(dir, n))) return path.join(dir, n);
+  return undefined;
+}
+
 function openBrowser(url) {
   const detached = { detached: true, stdio: 'ignore' };
   try {
@@ -314,8 +354,22 @@ function openBrowser(url) {
       log('Edge or Chrome not found, opening the default browser (it needs to be Chrome or Edge for USB)');
       spawn('cmd', ['/c', 'start', '', url], { ...detached, windowsVerbatimArguments: true }).unref();
     } else if (process.platform === 'darwin') {
-      spawn('open', ['-a', 'Google Chrome', url], detached).on('error', () => spawn('open', [url], detached).unref()).unref();
+      const app = macBrowser();
+      if (app) {
+        log(`Opening ${app}`);
+        spawn('open', ['-na', app, '--args', `--app=${url}`, '--new-window'], detached).on('error', (e) => log(`Could not open ${app} (${e.message}); open ${url} in Chrome or Edge yourself`)).unref();
+        return;
+      }
+      log(`Chrome or Edge not found, opening the default browser. Safari and Firefox can't talk to USB controllers: open ${url} in Chrome or Edge.`);
+      spawn('open', [url], detached).on('error', (e) => log(`Could not open a browser (${e.message}); open ${url} yourself`)).unref();
     } else {
+      const browser = linuxBrowser();
+      if (browser) {
+        log(`Opening ${path.basename(browser)}`);
+        spawn(browser, [`--app=${url}`, '--new-window'], detached).on('error', (e) => log(`Could not open ${browser} (${e.message}); open ${url} yourself`)).unref();
+        return;
+      }
+      log(`Chrome, Chromium or Edge not found, opening the default browser. Firefox can't talk to USB controllers: open ${url} in a Chromium browser.`);
       spawn('xdg-open', [url], detached).on('error', (e) => log(`Could not open a browser (${e.message}); open ${url} yourself`)).unref();
     }
   } catch (e) {
@@ -332,7 +386,7 @@ listen(portArg ?? 5173, 20)
     log(`The configurator's log shows here from level ${consoleLevel} up${logLevelArg ? '' : ' (more with --log debug or --log trace)'}${logFile ? ', and all of it goes to the log file' : ''}.`);
     log('Keep this window open while you use it; close it (or press Ctrl+C) to quit.');
     if (!noOpen) openBrowser(url);
-    // Every USB device Windows sees, and changes while running: shows whether a controller or its RPI-RP2 drive
+    // Every USB device the computer sees, and changes while running: shows whether a controller or its RPI-RP2 drive
     // reached the PC at all, even when the browser can't see it
     if (!args.includes('--no-usb-scan')) stopUsbWatch = watchUsbDevices(log);
   })

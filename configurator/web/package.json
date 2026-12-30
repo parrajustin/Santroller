@@ -1,7 +1,7 @@
 {
   "name": "santroller-web-configurator",
   "private": true,
-  "version": "0.1.7",
+  "version": "0.1.8",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "presets": "vite-node scripts/build-presets.ts",
     "firmware": "node scripts/copy-firmware.mjs",
     "package:windows": "node scripts/package-desktop.mjs",
-    "package:desktop": "node scripts/package-desktop.mjs"
+    "package:desktop": "node scripts/package-desktop.mjs",
+    "package:unix": "node scripts/package-unix.mjs"
   },
   "dependencies": {
     "protobufjs": "^7.6.6"
