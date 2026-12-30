@@ -407,6 +407,9 @@ button.link {
   border-radius: 10px;
   padding: 10px 14px;
 }
+.dirty-bar[hidden] {
+  display: none;
+}
 .dirty-bar span {
   margin-right: auto;
   font-weight: 600;
@@ -623,3 +626,43 @@ main:has(.live-layout) {
 .usb-hint { border-left: 4px solid #e0a030; }
 .usb-hint.ok { border-left-color: #3fae6a; }
 .usb-hint p { margin: 0.4rem 0 0; }
+
+/* controller cards: the home page's plugged-in controllers */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.card-head h2 { margin: 0; }
+.controller-grid { display: grid; gap: 8px; }
+.controller-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.controller-badge { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-weight: 700; letter-spacing: 0.03em; }
+.controller-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.controller-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.controller-state { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.controller-state .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fae6a; }
+.controller-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 28px 16px; border: 2px dashed var(--border); border-radius: 10px; background: transparent; }
+.controller-empty:hover:not(:disabled) { border-color: var(--primary); }
+.controller-prefs { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
+.controller-prefs .check { margin: 8px 0 0; font-size: 0.9rem; }
+@media (max-width: 480px) {
+  .controller-state { display: none; }
+}
+
+/* quick test on the connected controller's card */
+.quick-test { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.quick-test p { margin: 6px 0 10px; }
+.qt-head { display: flex; align-items: center; gap: 10px; }
+.qt-head .qt-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.qt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.qt-chip { position: relative; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.85rem; background: var(--bg); }
+.qt-chip.seen { border-color: #3fae6a; }
+.qt-chip.seen::after { content: ' ✓'; color: #3fae6a; }
+.qt-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.qt-chip.on::after { color: var(--on-primary); }
+.qt-chip.axis { background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 45%, transparent) var(--fill, 0%), var(--bg) var(--fill, 0%)); }
+.qt-chip.axis.on { background: var(--primary); }
+
+/* colour / number tags in the Rename card */
+.name-tags { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.4rem 0 0.8rem; }
+.tag-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tag-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+.tag-chip.number { min-width: 2.2rem; justify-content: center; }
+.tag-chip.on { outline: 2px solid var(--accent, #2b9fd8); outline-offset: 1px; font-weight: 600; }
+.tag-chip .swatch { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1px solid #8886; }

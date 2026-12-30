@@ -37,6 +37,50 @@ export function validateName(name: string, { allowEmpty = false } = {}): string 
   return null;
 }
 
+/** Colours for telling identical controllers apart, with a swatch for the picker */
+export const NAME_COLORS: { name: string; swatch: string }[] = [
+  { name: 'Red', swatch: '#e53935' },
+  { name: 'Orange', swatch: '#fb8c00' },
+  { name: 'Yellow', swatch: '#fdd835' },
+  { name: 'Green', swatch: '#43a047' },
+  { name: 'Blue', swatch: '#1e88e5' },
+  { name: 'Purple', swatch: '#8e24aa' },
+  { name: 'Pink', swatch: '#ec407a' },
+  { name: 'White', swatch: '#f5f5f5' },
+  { name: 'Black', swatch: '#212121' },
+  { name: 'Silver', swatch: '#b0bec5' },
+  { name: 'Gold', swatch: '#c9a227' },
+];
+
+export interface NameTag {
+  /** the name without the tag */
+  base: string;
+  color?: string;
+  number?: number;
+}
+
+/**
+ * Splits a trailing " - <Colour>", " - <Colour> <n>" or " - <n>" tag off a name ("Polybar Micro - USK - Red 2").
+ * Only known colours and numbers count, so product names that contain " - " themselves stay whole.
+ */
+export function splitNameTag(name: string): NameTag {
+  const m = / - (?:([A-Za-z]+)(?: (\d{1,2}))?|(\d{1,2}))$/.exec(name);
+  if (!m) return { base: name };
+  const color = m[1] ? NAME_COLORS.find((c) => c.name.toLowerCase() === m[1].toLowerCase())?.name : undefined;
+  if (m[1] && !color) return { base: name };
+  const number = m[2] ?? m[3];
+  return { base: name.slice(0, m.index), color, number: number ? Number(number) : undefined };
+}
+
+/** The name with this colour / number tag (or none), shortening the base so it fits in MAX_NAME_BYTES */
+export function withNameTag(name: string, tag: { color?: string; number?: number }): string {
+  const { base } = splitNameTag(name);
+  const label = [tag.color, tag.number].filter((x) => x !== undefined && x !== '').join(' ');
+  if (!label) return base;
+  const suffix = ` - ${label}`;
+  return `${base.slice(0, Math.max(0, MAX_NAME_BYTES - suffix.length)).trimEnd()}${suffix}`;
+}
+
 export interface ProfileName {
   uid: number;
   name: string;

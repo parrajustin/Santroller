@@ -25,8 +25,9 @@
 // Remote logs (desktop/remote-log.cjs): when packaged with O2_URL set (scripts/package-desktop.mjs), or run with
 // node and O2_URL in the environment or .env.local, everything that goes to the log file is also sent to
 // OpenObserve in batches, tagged with a random session id that the console window and the app show. The user
-// folder and user name are replaced before sending. Sending never blocks the app and gives up after repeated
-// failures.
+// folder and user name are replaced before sending. Sending never blocks the app. At startup it checks that the
+// server takes the log; when the server refuses it (or can't be reached), or uploads later keep failing, the same
+// records are written to "<name> support log.jsonl" next to the log file instead, for the user to send to support.
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -163,18 +164,22 @@ if (packaged) {
   log(`Serving ${distDir}`);
   startRemote(loadConfig(path.resolve(__dirname, '..')), { app: 'Configurator (node)', version: 'dev', os: `${process.platform} ${os.release()}` });
 }
-if (!remote.config) log('Log upload: not set up in this build (the log stays on this PC)');
-else if (remote.enabled) {
-  log(`Support session: ${remote.session}. The log is sent to support so problems can be looked into; give them this code. Start with --no-send-logs to turn it off.`);
-  void remote.flush();
-} else log('Log upload is off (--no-send-logs)');
-
-openLogFile(packaged ? assetsName() : bundle ? String(bundle.name).replace(/[^A-Za-z0-9 _-]+/g, '').trim() || 'Configurator' : 'Configurator');
+const appName = packaged ? assetsName() : bundle ? String(bundle.name).replace(/[^A-Za-z0-9 _-]+/g, '').trim() || 'Configurator' : 'Configurator';
+openLogFile(appName);
 if (logFile) log(`Log file: ${logFile}`);
 else {
   early = undefined;
   log('Could not open a log file; logging to this window only');
 }
+
+// When the support server refuses the log (checked now, at startup), the records go to this file instead, next to
+// the log file, for the user to send to support by hand
+remote.fallbackFile = path.join(logFile ? path.dirname(logFile) : os.tmpdir(), `${appName} support log.jsonl`);
+if (!remote.config) log('Log upload: not set up in this build (the log stays on this PC)');
+else if (remote.enabled) {
+  log(`Support session: ${remote.session}. The log is sent to support so problems can be looked into; give them this code. Start with --no-send-logs to turn it off.`);
+  void remote.probe();
+} else log('Log upload is off (--no-send-logs)');
 
 function assetsName() {
   try {
@@ -241,6 +246,17 @@ const TYPES = {
 };
 
 // ---------------------------------------------------------------- server
+/**
+ * Tells the page it runs in the desktop app: it then sends its log here. While the log goes to support (or to the
+ * support log file), the page logs everything, every USB report included (unless --log says otherwise), so support
+ * gets the detail; the console window still shows only --log's level (default info)
+ */
+function launcherJson(res) {
+  const pageLevel = logLevelArg || (remote.enabled ? 'trace' : null);
+  const body = JSON.stringify({ launcher: true, logSink: true, logLevel: pageLevel, logFile: logFile ? scrub(logFile) : null, remoteLog: remote.status() });
+  res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+}
+
 const server = http.createServer((req, res) => {
   let urlPath;
   try {
@@ -260,12 +276,8 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (urlPath === '/__launcher.json') {
-    // Tells the page it runs in the desktop app: it then sends its log here. While the log goes to support, the
-    // page logs everything, every USB report included (unless --log says otherwise), so support gets the detail;
-    // the console window still shows only --log's level (default info)
-    const pageLevel = logLevelArg || (remote.enabled ? 'trace' : null);
-    const body = JSON.stringify({ launcher: true, logSink: true, logLevel: pageLevel, logFile: logFile ? scrub(logFile) : null, remoteLog: remote.status() });
-    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
+    // Answer once the startup upload check has, so the page shows whether the log is sent or saved to a file
+    void remote.probeDone.then(() => launcherJson(res));
     return;
   }
   if (urlPath.endsWith('/')) urlPath += 'index.html';

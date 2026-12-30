@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 
 const require = createRequire(import.meta.url);
@@ -106,6 +108,56 @@ describe('remote log', () => {
       expect(remote.queue).toHaveLength(0);
     } finally {
       server.close();
+      ingest.server.close();
+    }
+  });
+
+  const tempFile = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'remote-log-')), 'support log.jsonl');
+  const lines = (file: string) => fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Record<string, unknown>);
+
+  it('writes to the fallback file when the server refuses the startup check', async () => {
+    const ingest = await fakeIngest(403);
+    const file = tempFile();
+    try {
+      const remote = createRemoteLog({ config: { url: ingest.url, org: 'o', stream: 's', headers: {} }, say: () => undefined, fallbackFile: file });
+      remote.add({ source: 'server', level: 'info', scope: 'launcher', message: 'before the check' });
+      expect(await remote.probe()).toBe(false);
+      remote.add({ source: 'page', level: 'info', scope: 'app', message: 'after the check' });
+      await remote.drain(1000);
+      expect(ingest.received).toHaveLength(1); // only the check itself
+      expect(remote.status()).toMatchObject({ enabled: true, mode: 'file' });
+      const written = lines(file);
+      expect(written.map((r) => r.message)).toEqual([expect.stringContaining('HTTP 403'), 'before the check', 'after the check']);
+      expect(written[1]).toMatchObject({ session: remote.session, scope: 'launcher' });
+    } finally {
+      ingest.server.close();
+    }
+  });
+
+  it('writes to the fallback file when the server cannot be reached', async () => {
+    const ingest = await fakeIngest();
+    const url = ingest.url;
+    await new Promise((r) => ingest.server.close(r));
+    const file = tempFile();
+    const remote = createRemoteLog({ config: { url, org: 'o', stream: 's', headers: {} }, say: () => undefined, fallbackFile: file });
+    expect(await remote.probe()).toBe(false);
+    remote.add({ source: 'page', level: 'info', scope: 'app', message: 'kept locally' });
+    await remote.drain(1000);
+    expect(lines(file).map((r) => r.message)).toContain('kept locally');
+  });
+
+  it('uploads normally when the startup check passes', async () => {
+    const ingest = await fakeIngest();
+    const file = tempFile();
+    try {
+      const remote = createRemoteLog({ config: { url: ingest.url, org: 'o', stream: 's', headers: {} }, say: () => undefined, fallbackFile: file });
+      remote.add({ source: 'page', level: 'info', scope: 'app', message: 'queued during the check' });
+      expect(await remote.probe()).toBe(true);
+      await remote.drain(3000);
+      expect(ingest.received.flatMap((r) => r.body.map((b) => b.message))).toEqual(['Log upload check', 'queued during the check']);
+      expect(fs.existsSync(file)).toBe(false);
+      expect(remote.status()).toMatchObject({ mode: 'remote' });
+    } finally {
       ingest.server.close();
     }
   });

@@ -7,10 +7,11 @@ import type { LiveEvent } from './events';
 import { FakeSantroller } from './fake-device';
 import { checkOta, downloadFile, otaUpdate, requestOldControllerBootloader, writeUf2ToDrive } from './flash';
 import { inputLabel, outputLabel, subtypeLabel, type Legend } from './labels';
-import { DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES, validateName } from './names';
+import { DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES, NAME_COLORS, splitNameTag, validateName, withNameTag } from './names';
 import { Config, root } from './proto';
 import { addConfigToUf2, type FirmwareLayout } from './uf2-config';
 import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, forwardLog, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
+import { controllerList, describeHid, quickTest, type ControllerEntry } from './ui/controller-cards';
 import { card, field, h, region } from './ui/dom';
 import { createDefault, messageForm } from './ui/schema-form';
 import { liveView } from './ui/live-view';
@@ -71,6 +72,12 @@ let busy = false;
 let tab: Tab = 'controller';
 let advanced = localStorage.getItem('advanced') === '1';
 let legend: Legend = (localStorage.getItem('legend') as Legend) || 'xbox';
+/** Open a controller as soon as it's plugged in (when none is open) */
+let autoOpen = localStorage.getItem('autoOpen') === '1';
+/** Show the quick test on the connected controller's card */
+let quickTestOn = localStorage.getItem('quickTest') !== '0';
+/** Plugged-in controllers this site may open without asking (navigator.hid.getDevices), for the home page */
+let knownDevices: HIDDevice[] = [];
 let reconnectUntil = 0;
 let lastDevice: { vendorId: number; productId: number } | undefined;
 let firmware: Record<string, FirmwareBundle> = {};
@@ -309,8 +316,24 @@ async function disconnect() {
   setStatus('Not connected');
 }
 
+/** A device's config interface (HID_FILTERS), and not one of the receivers HID_EXCLUSIONS hides */
+function isConfigInterface(d: HIDDevice): boolean {
+  if (HID_EXCLUSIONS.some((x) => x.vendorId === d.vendorId && x.productId === d.productId)) return false;
+  return d.collections.some((c) => HID_FILTERS.some((f) => c.usagePage === f.usagePage && c.usage === f.usage));
+}
+
+async function refreshKnownDevices(): Promise<HIDDevice[]> {
+  const devices = (await navigator.hid.getDevices()).filter(isConfigInterface);
+  const changed = devices.length !== knownDevices.length || devices.some((d, i) => d !== knownDevices[i]);
+  knownDevices = devices;
+  if (changed) log.debug(`Plugged-in controllers this site may open: ${devices.length}`, devices.map(hidSummary));
+  if (changed && !session) render();
+  return devices;
+}
+
 if ('hid' in navigator && !isDemo) {
   navigator.hid.addEventListener('disconnect', (event) => {
+    void refreshKnownDevices();
     log.info(`USB: "${event.device.productName}" disconnected`, { vendorId: event.device.vendorId, productId: event.device.productId, expectingRestart: Date.now() < reconnectUntil });
     if (session && event.device === session.device) {
       session.client.stopKeepalive();
@@ -323,13 +346,19 @@ if ('hid' in navigator && !isDemo) {
   navigator.hid.addEventListener('connect', (event) => {
     // After a save or update the controller restarts and can come back under a new name: pick it back up
     const d = event.device;
-    log.info(`USB: "${d.productName}" connected`, { vendorId: d.vendorId, productId: d.productId, reconnecting: !session && Date.now() < reconnectUntil });
+    log.info(`USB: "${d.productName}" connected`, { vendorId: d.vendorId, productId: d.productId, reconnecting: !session && Date.now() < reconnectUntil, autoOpen });
+    void refreshKnownDevices();
     if (!session && Date.now() < reconnectUntil && (!lastDevice || d.vendorId === lastDevice.vendorId)) void connect(d);
+    else if (!session && !busy && autoOpen && isConfigInterface(d)) {
+      log.info(`Opening "${d.productName}" (open when plugged in is on)`);
+      void connect(d);
+    }
   });
   void navigator.hid.getDevices().then((devices) => {
     log.info(`HID devices this site may already open: ${devices.length}`, devices.map(hidSummary));
     if (devices.length === 1 && !session) void connect(devices[0]);
   });
+  void refreshKnownDevices();
 }
 
 // ---------------------------------------------------------------- writing
@@ -490,10 +519,27 @@ function updateDirtyBar() {
   if (bar) bar.hidden = !session?.dirty;
 }
 
+function controllersCard() {
+  const entries: ControllerEntry[] = isDemo
+    ? [{ id: 'demo', name: 'Demo controller', detail: 'Simulated, no USB needed', open: () => void pickDevice() }]
+    : knownDevices.map((d, i) => ({ id: String(i), ...describeHid(d), open: () => void connect(d) }));
+  const list = controllerList({ entries, busy, onAdd: () => void pickDevice() });
+  const toggle = (label: string, checked: boolean, set: (on: boolean) => void) =>
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked, onchange: (e: Event) => set((e.target as HTMLInputElement).checked) }), h('span', null, label));
+  list.append(
+    h('div', { class: 'controller-prefs' },
+      toggle('Open a controller when it\'s plugged in', autoOpen, (on) => { autoOpen = on; localStorage.setItem('autoOpen', on ? '1' : '0'); log.info(`Open when plugged in: ${on ? 'on' : 'off'}`); }),
+      toggle('Quick test on the controller\'s card', quickTestOn, (on) => { quickTestOn = on; localStorage.setItem('quickTest', on ? '1' : '0'); log.info(`Quick test: ${on ? 'on' : 'off'}`); }),
+    ),
+  );
+  return list;
+}
+
 function home() {
   return h(
     'div',
     { class: 'stack' },
+    controllersCard(),
     h(
       'section',
       { class: 'card hero' },
@@ -533,10 +579,19 @@ function controllerView() {
       ),
       outdated ? h('div', { class: 'warn' }, `Firmware ${bundle!.version} (build ${bundle!.build}) is available. `, h('button', { class: 'small', onclick: () => { tab = 'firmware'; render(); } }, 'Update')) : null,
       s.info.needsUf2Update ? h('div', { class: 'warn bad' }, 'This controller needs its firmware reinstalled from a UF2 (see Firmware).') : null,
+      controllerQuickTest(),
     ),
     setupCard(s),
     renameCard(s),
   );
+}
+
+/** The quick test on the controller's card: its bindings light up as they're used, no need to open Live view */
+function controllerQuickTest() {
+  if (!quickTestOn || !profiles().length) return null;
+  const profile = profiles()[selectedProfile] ?? profiles()[0];
+  void watch(profile.opts.uid);
+  return h('div', null, profilePicker(render), quickTest({ profile, live, legend, onLive: (l) => liveListeners.push(l) }));
 }
 
 /** Pick a product and write it: "Erase and Configure" / "Reset to factory" from the old tool */
@@ -656,7 +711,7 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
 
 function renameCard(s: Session) {
   const c = s.config;
-  const nameEl = h('input', { type: 'text', maxlength: MAX_NAME_BYTES, value: c.deviceName ?? '', list: 'product-names', autocomplete: 'off' });
+  const nameEl = h('input', { type: 'text', maxlength: MAX_NAME_BYTES, value: c.deviceName || currentName(), list: 'product-names', autocomplete: 'off' });
   const manuEl = h('input', { type: 'text', maxlength: MAX_NAME_BYTES, value: c.manufacturerName ?? '', placeholder: DEFAULT_MANUFACTURER, autocomplete: 'off' });
   const matchEl = h('input', { type: 'checkbox', checked: true });
   const errorEl = h('div', { class: 'error-text' });
@@ -672,7 +727,39 @@ function renameCard(s: Session) {
       ? `USB and Bluetooth: ${nameEl.value}`
       : `USB / Bluetooth show the profile name (${others.join(', ')}) while that profile runs, ${nameEl.value} otherwise`;
   };
-  nameEl.oninput = manuEl.oninput = matchEl.onchange = update;
+  // Colour / number tags, for telling identical controllers apart ("Polybar Micro - USK - Red 2")
+  const tagRow = h('div', { class: 'name-tags' });
+  const drawTags = () => {
+    const tag = splitNameTag(nameEl.value);
+    const setTag = (next: { color?: string; number?: number }) => {
+      nameEl.value = withNameTag(nameEl.value, next);
+      log.debug(`Name tag: ${JSON.stringify(next)} -> "${nameEl.value}"`);
+      update();
+      drawTags();
+    };
+    tagRow.replaceChildren(
+      h('div', { class: 'tag-chips' },
+        NAME_COLORS.map((col) =>
+          h('button', {
+            class: `tag-chip${tag.color === col.name ? ' on' : ''}`,
+            title: col.name,
+            onclick: () => setTag({ color: tag.color === col.name ? undefined : col.name, number: tag.number }),
+          }, h('span', { class: 'swatch', style: `background:${col.swatch}` }), col.name),
+        ),
+      ),
+      h('div', { class: 'tag-chips' },
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+          h('button', { class: `tag-chip number${tag.number === n ? ' on' : ''}`, onclick: () => setTag({ color: tag.color, number: tag.number === n ? undefined : n }) }, String(n)),
+        ),
+        tag.color || tag.number ? h('button', { class: 'tag-chip', onclick: () => setTag({}) }, 'No tag') : null,
+      ),
+    );
+  };
+  nameEl.oninput = () => {
+    update();
+    drawTags();
+  };
+  manuEl.oninput = matchEl.onchange = update;
   button.onclick = () => {
     log.info(`Renaming to "${nameEl.value}"`, { manufacturer: manuEl.value || '(default)', matchProfiles: matchEl.checked });
     c.deviceName = nameEl.value;
@@ -682,10 +769,13 @@ function renameCard(s: Session) {
     saveEdits();
   };
   update();
+  drawTags();
   return card(
     'Rename',
     h('p', { class: 'muted' }, 'The name Windows, consoles, phones and games show, over USB and Bluetooth.'),
     field('Name', nameEl),
+    h('p', { class: 'muted' }, 'Several of the same controller? Add a colour or number to the name, then Rename and Save, so each one shows up as its own (for example "Polybar Micro - USK - Red").'),
+    tagRow,
     h('datalist', { id: 'product-names' }, names.map((n) => h('option', { value: n }))),
     field('Manufacturer (USB only)', manuEl),
     h('label', { class: 'check' }, matchEl, h('span', null, 'Use this name for every profile too, so USB and Bluetooth always show it')),
@@ -1117,7 +1207,13 @@ async function connectDesktopLog() {
     }
     if (launcher.remoteLog?.available) {
       remoteLog = launcher.remoteLog;
-      log.info(remoteLog.enabled ? `Sending the log to support, session ${remoteLog.session}` : 'Not sending the log to support (turned off)');
+      log.info(
+        !remoteLog.enabled
+          ? 'Not sending the log to support (turned off)'
+          : remoteLog.mode === 'file'
+            ? `The support server refused the log; saving it to ${remoteLog.savedTo} instead, session ${remoteLog.session}`
+            : `Sending the log to support, session ${remoteLog.session}`,
+      );
       render();
     }
   } catch {
@@ -1165,6 +1261,9 @@ interface RemoteLogStatus {
   available: boolean;
   enabled?: boolean;
   session?: string;
+  /** 'file' when the support server refused the log and it is saved to `savedTo` instead */
+  mode?: 'remote' | 'file';
+  savedTo?: string;
 }
 let remoteLog: RemoteLogStatus | undefined;
 
@@ -1186,10 +1285,15 @@ function remoteLogNotice() {
   return h(
     'div',
     { class: 'support-log' },
-    remoteLog.enabled
-      ? h('span', null, 'Your log is sent to support. Support code: ', h('strong', null, remoteLog.session ?? ''), ' (give them this code)')
-      : h('span', null, 'The log is not being sent to support.'),
-    h('button', { class: 'small', onclick: () => void setRemoteLog(!remoteLog?.enabled) }, remoteLog.enabled ? 'Stop sending' : 'Send to support'),
+    !remoteLog.enabled
+      ? h('span', null, 'The log is not being sent to support.')
+      : remoteLog.mode === 'file'
+        ? h('span', null, 'The support server could not be reached, so your log is saved to ', h('code', null, remoteLog.savedTo ?? ''), '. Send that file to support with code ', h('strong', null, remoteLog.session ?? ''), '.')
+        : h('span', null, 'Your log is sent to support. Support code: ', h('strong', null, remoteLog.session ?? ''), ' (give them this code)'),
+    remoteLog.enabled && remoteLog.mode === 'file'
+      ? h('button', { class: 'small', onclick: () => void setRemoteLog(true) }, 'Try sending again')
+      : null,
+    h('button', { class: 'small', onclick: () => void setRemoteLog(!remoteLog?.enabled) }, remoteLog.enabled ? (remoteLog.mode === 'file' ? 'Stop saving' : 'Stop sending') : 'Send to support'),
   );
 }
 render();
