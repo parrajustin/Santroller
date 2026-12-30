@@ -3,24 +3,78 @@ The Santroller platform provides the ability to program micro controllers that e
 
 Documentation can be found at https://santroller.tangentmc.net/
 
-## Quick start
+## Flashing a controller with the web configurator
+
+The web configurator (in `configurator/web`, branded as the Three Pieces Configurator) installs firmware
+onto controllers, but it doesn't include any. **You have to build the firmware first.** The build puts the
+firmware files into the configurator, and the configurator then flashes them onto the controller. If you
+skip step 1, **Erase and Configure** and **Update firmware** stop with "No firmware is bundled".
 
 Run these from the repo root.
 
-**Try the web configurator** (Chrome or Edge). It is branded as the Three Pieces Configurator.
+### Step 1: build the firmware (once per firmware version)
+
+This needs Docker; you don't need a local toolchain:
+
+```bash
+tools/docker/build.sh firmware
+```
+
+The command:
+- builds the firmware in a container;
+- writes the build to `build-fw/`;
+- copies the files the configurator needs into `configurator/web/public/firmware/`:
+  - `santroller_pico_w_compat.uf2`: the full install;
+  - `santroller_pico_w_compat.bin`: the update image;
+  - `manifest.json`: the version and flash layout.
+
+That one generic RP2040 build covers every Three Pieces board: Pi Pico / Pico W, KB2040, USK and
+handwired. Run step 1 again whenever the firmware source changes.
+
+`public/firmware/` isn't committed to git. Every fresh clone needs step 1 again.
+
+To build without Docker you need `cmake`, `ninja`, `python3` and `arm-none-eabi-gcc`. See
+[configurator/web/README.md](configurator/web/README.md).
+
+### Step 2: start the web configurator
 
 ```bash
 npm --prefix configurator/web install && npm --prefix configurator/web run dev
 ```
 
-Open http://localhost:5173/?demo to try it with a simulated controller, or http://localhost:5173 to
-connect a real one.
+Open http://localhost:5173 in **Chrome or Edge**. Firefox and Safari can't talk to USB devices.
 
-**Build the firmware** and bundle it into the configurator, using Docker (no local toolchain needed):
+To try the configurator without a controller, open http://localhost:5173/?demo instead. You don't need
+step 1 for the demo.
+
+To host it for other people, build a static site and serve `configurator/web/dist/` from any https host.
+Those people need only the web page: no Docker and no command line.
 
 ```bash
-tools/docker/build.sh firmware
+npm --prefix configurator/web run build
 ```
+
+### Step 3: flash the controller from the configurator
+
+All of this happens in the browser. Docker isn't used here.
+
+- **A new controller, or one still on the old firmware:**
+  1. Under **Set up a controller**, pick the **Device type** and the **Device variant**.
+  2. Click **Erase and Configure**.
+  3. Put the controller into update mode. For a controller on the old firmware, the configurator does it.
+     Otherwise, hold the board's BOOT button while you plug it in.
+  4. When the browser asks for a folder, pick the **RPI-RP2** drive.
+  5. The configurator writes one file: the firmware from step 1 together with that product's settings.
+     The controller restarts already set up. If the browser can't write to the drive, the file downloads
+     instead. Copy it onto the RPI-RP2 drive yourself.
+- **A controller already on this firmware:** click **Connect controller**. Then:
+  - **Firmware → Update firmware** installs the firmware from step 1 over USB and keeps the settings.
+  - **Controller → Reset to factory** writes the product's settings again.
+
+On Linux, the browser needs permission to open the controller. See the udev rules in
+[configurator/web/README.md](configurator/web/README.md).
+
+## Other commands
 
 **Run the firmware's host tests** in Docker:
 
