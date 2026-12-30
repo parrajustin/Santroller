@@ -325,22 +325,24 @@ export async function requestOldControllerBootloader(): Promise<'sent' | 'cancel
     log.warn('WebUSB is not available in this browser, so the old firmware cannot be asked to enter update mode');
     return 'unsupported';
   }
-  log.info('Asking an old-firmware controller to enter update mode over WebUSB');
+  log.info('Asking an old-firmware controller to enter update mode over WebUSB (listing every USB device)');
   let device: USBDevice;
   try {
-    device = await usb.requestDevice({ filters: [{ vendorId: OLD_FIRMWARE_VID }] });
+    // Every USB device: depending on its mode the old firmware enumerates under ids other than 1209, so a
+    // filter can hide the controller. A wrong pick is harmless, as interface 2 is checked before sending.
+    device = await usb.requestDevice({ filters: [] });
   } catch (e) {
     log.info(errorName(e) === 'SecurityError' ? 'The browser refused the WebUSB picker (SecurityError): it needs a recent click' : `No WebUSB device picked (${errorName(e)})`);
     if (errorName(e) === 'NotFoundError') return 'cancelled';
     if (errorName(e) === 'SecurityError') return 'unsupported';
     throw e;
   }
-  log.info(`Picked "${device.productName}"`, { vendorId: device.vendorId, productId: device.productId, manufacturer: device.manufacturerName, serial: device.serialNumber });
+  log.info(`Picked "${device.productName}" ${device.vendorId.toString(16).padStart(4, '0')}:${device.productId.toString(16).padStart(4, '0')}`, { vendorId: device.vendorId, productId: device.productId, manufacturer: device.manufacturerName, serial: device.serialNumber });
   try {
     await withTimeout(device.open(), 5000, 'Opening the controller over WebUSB timed out.');
     if (device.configuration === null) await withTimeout(device.selectConfiguration(1), 5000, 'Selecting the USB configuration timed out.');
     const itf = device.configuration?.interfaces.find((i) => i.interfaceNumber === OLD_CONFIG_INTERFACE);
-    log.debug('USB interfaces', device.configuration?.interfaces.map((i) => ({ number: i.interfaceNumber, class: i.alternate.interfaceClass, subclass: i.alternate.interfaceSubclass, claimed: i.claimed })));
+    log.info('USB interfaces', device.configuration?.interfaces.map((i) => ({ number: i.interfaceNumber, class: i.alternate.interfaceClass, subclass: i.alternate.interfaceSubclass, claimed: i.claimed })));
     if (!itf || itf.alternate.interfaceClass !== 0xff) {
       log.error('No vendor config interface 2: not the old firmware');
       throw new Error(

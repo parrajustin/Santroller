@@ -520,20 +520,36 @@ function eraseAndConfigure(preset: LoadedConfigFile) {
     } else {
       const mode = await askStep(
         'Put the controller into update mode',
-        'Is the controller plugged in and running the old (original Three Pieces) firmware? The configurator can switch it to update mode. If it already shows up as a drive called RPI-RP2, or you will hold its BOOT button while plugging it in, skip this.',
+        'A new, blank board shows up as a drive called RPI-RP2 as soon as it is plugged in. Any other board does too if you hold its BOOT button while plugging it in. A controller on the old (original Three Pieces) firmware can instead be switched by the configurator: the browser lists every USB device, so pick the controller (it may be named after the product, Santroller, or the controller type it imitates).',
         [
-          { label: 'Switch it to update mode', value: 'old' as const, primary: true },
-          { label: 'It is already a drive (RPI-RP2)', value: 'drive' as const },
+          { label: 'New board, or already a drive (RPI-RP2)', value: 'drive' as const, primary: true },
+          { label: 'Switch an old-firmware controller', value: 'old' as const },
           { label: 'Cancel', value: undefined },
         ],
       );
       if (!mode) return;
       if (mode === 'old') {
-        setStatus('Pick the controller in the browser window to switch it to update mode.', 0.3);
-        const sent = await requestOldControllerBootloader();
+        setStatus('Pick the controller in the list of USB devices to switch it to update mode.', 0.3);
+        let sent: Awaited<ReturnType<typeof requestOldControllerBootloader>> | 'failed';
+        try {
+          sent = await requestOldControllerBootloader();
+        } catch (e) {
+          // A device without the old firmware's config interface, or one Windows won't let the browser open
+          log.warn(`Could not switch it to update mode: ${errorText(e)}`, errorData(e));
+          const go = await askStep(
+            "Couldn't switch it to update mode",
+            `${(e as Error).message} Put it into update mode by hand instead: unplug it, then hold its BOOT button while plugging it back in, and continue once the RPI-RP2 drive appears.`,
+            [
+              { label: 'Continue', value: true, primary: true },
+              { label: 'Cancel', value: false },
+            ],
+          );
+          if (!go) return;
+          sent = 'failed';
+        }
         log.info(`Old-firmware update mode request: ${sent}`);
         if (sent === 'unsupported') alert('This browser cannot do that. Hold the BOOT button while plugging the controller in instead.');
-        if (sent === 'cancelled') log.info('No controller picked for update mode; carrying on in case it is already a drive');
+        if (sent === 'cancelled') log.info('No device picked for update mode; carrying on in case it is already a drive');
       }
     }
     setStatus('Waiting for the update drive (RPI-RP2).', 0.5);
