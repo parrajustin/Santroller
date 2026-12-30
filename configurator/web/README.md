@@ -191,6 +191,11 @@ don't have to find and send the log file (`desktop/remote-log.cjs`).
   and each one plugged in, removed or changing driver while it runs (VID:PID, name, class, driver, problem
   code; the RPI-RP2 update drive is marked). It shows whether a controller or its update drive reached the PC
   at all, and which driver its interfaces got. `--no-usb-scan` turns it off (`desktop/usb-inventory.cjs`).
+- **How the browser sees a device:** a page can't list USB devices (it only sees ones picked for it, which it
+  logs at start). **Pick any USB device** and **Pick any HID device** in the Debug log panel open an unfiltered
+  picker and log the chosen device's details, or that nothing was picked. For USB they also try to open it and
+  each interface, showing whether Windows lets the browser use it. Compare with the exe's list in the same
+  session.
 - **Privacy:** the user's home folder becomes `%USERPROFILE%` and their user name becomes `<user>` before anything
   is sent. **Stop sending** (start page or Debug log panel) turns it off for the run, and `--no-send-logs`
   starts the exe with it off.

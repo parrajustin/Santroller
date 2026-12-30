@@ -232,6 +232,50 @@ if ('usb' in navigator && !isDemo) {
   navigator.usb.addEventListener('disconnect', (e) => log.info(`USB: "${e.device.productName}" disconnected (WebUSB)`, usbSummary(e.device)));
 }
 
+/**
+ * For comparing with the desktop app's list of every USB device on the PC: a page can't list devices itself (it
+ * only sees ones the user picked), so this opens an unfiltered picker and logs what the browser makes of the
+ * device chosen. For WebUSB it also tries to open it, which shows whether Windows lets the browser use it (WinUSB)
+ * or another driver holds it (HID, Xbox).
+ */
+async function inspectAnyUsbDevice() {
+  if (!('usb' in navigator)) return log.warn('Device check: this browser has no WebUSB');
+  log.info('Device check: opening the browser list of every USB device');
+  let d: USBDevice;
+  try {
+    d = await navigator.usb.requestDevice({ filters: [] });
+  } catch (e) {
+    log.info(`Device check: no USB device picked (${(e as DOMException).name}): either cancelled, or the device wasn't in the browser's list`);
+    return;
+  }
+  log.info(`Device check: picked USB device "${d.productName}"`, usbSummary(d));
+  try {
+    await d.open();
+    if (d.configuration === null) await d.selectConfiguration(1);
+    log.info('Device check: the browser can open it', usbSummary(d));
+    for (const itf of d.configuration?.interfaces ?? []) {
+      try {
+        await d.claimInterface(itf.interfaceNumber);
+        log.info(`Device check: interface ${itf.interfaceNumber} (class 0x${itf.alternate.interfaceClass.toString(16)}) can be used by the browser`);
+        await d.releaseInterface(itf.interfaceNumber);
+      } catch (e) {
+        log.info(`Device check: interface ${itf.interfaceNumber} (class 0x${itf.alternate.interfaceClass.toString(16)}) can't be used by the browser: ${errorText(e)}`);
+      }
+    }
+    await d.close();
+  } catch (e) {
+    log.warn(`Device check: the browser can't open "${d.productName}": ${errorText(e)} (Windows usually means another driver, such as HID or Xbox, holds it)`, errorData(e));
+  }
+}
+
+async function inspectAnyHidDevice() {
+  if (!('hid' in navigator)) return log.warn('Device check: this browser has no WebHID');
+  log.info('Device check: opening the browser list of every HID device');
+  const devices = await navigator.hid.requestDevice({ filters: [] });
+  if (!devices.length) log.info("Device check: no HID device picked: either cancelled, or the device wasn't in the browser's list");
+  for (const d of devices) log.info(`Device check: picked HID device "${d.productName}"`, hidSummary(d));
+}
+
 async function pickDevice() {
   if (isDemo) {
     // A simulated controller set up as one of the products (?demo=blank for one with nothing set up)
@@ -1032,6 +1076,11 @@ function debugLogCard() {
       h('button', { onclick: () => { clearLog(); fill(); } }, 'Clear'),
     ),
     remoteLogNotice(),
+    h('div', { class: 'row' },
+      h('span', { class: 'muted' }, 'Device check (logs how the browser sees a device):'),
+      h('button', { class: 'small', onclick: () => void inspectAnyUsbDevice().catch((e) => log.error(`Device check failed: ${errorText(e)}`, errorData(e))) }, 'Pick any USB device'),
+      h('button', { class: 'small', onclick: () => void inspectAnyHidDevice().catch((e) => log.error(`Device check failed: ${errorText(e)}`, errorData(e))) }, 'Pick any HID device'),
+    ),
     view,
   );
 }
