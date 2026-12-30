@@ -14,14 +14,23 @@ Run these from the repo root.
 
 ### Step 1: build the firmware (once per firmware version)
 
-This needs Docker; you don't need a local toolchain:
+This needs only Docker (Docker Desktop on Windows and macOS); you don't need a local toolchain or anything else.
+
+On Linux, macOS, or Windows with Git Bash:
 
 ```bash
 tools/docker/build.sh firmware
 ```
 
+On Windows in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\docker\build.ps1 firmware
+```
+
 The command:
-- builds the firmware in a container;
+- copies the source into a Docker volume, checks out the submodules there and builds the firmware in a
+  container, so Windows line endings and slow shared folders don't matter, and later builds are incremental;
 - writes the build to `build-fw/`;
 - copies the files the configurator needs into `configurator/web/public/firmware/`:
   - `santroller_pico_w_compat.uf2`: the full install;
@@ -46,6 +55,18 @@ Open http://localhost:5173 in **Chrome or Edge**. Firefox and Safari can't talk 
 
 To try the configurator without a controller, open http://localhost:5173/?demo instead. You don't need
 step 1 for the demo.
+
+**Or as a Windows app:** to hand the configurator to someone as a single file, build the exe after step 1:
+
+```bash
+npm --prefix configurator/web install && npm --prefix configurator/web run package:windows
+```
+
+This writes `configurator/web/release/Three Pieces Configurator.exe` (about 90 MB). It bundles Node, a small
+local web server, the web app and the firmware from step 1. Double-clicking it starts the server on
+127.0.0.1 and opens the configurator in Edge or Chrome. The person using it needs nothing else installed.
+It builds on Windows, Linux or macOS; elsewhere than Windows it downloads the official Node `node.exe`
+first. The exe isn't code signed, so Windows SmartScreen may warn the first time (More info → Run anyway).
 
 To host it for other people, build a static site and serve `configurator/web/dist/` from any https host.
 Those people need only the web page: no Docker and no command line.

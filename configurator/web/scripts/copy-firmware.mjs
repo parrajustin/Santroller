@@ -1,12 +1,16 @@
 // Copies the firmware build (cmake -B build-fw, see README) into public/firmware/, where the configurator
-// fetches it for "Erase and Configure" and updates. Run: npm run firmware [build dir]
+// fetches it for "Erase and Configure" and updates. Run: npm run firmware [build dir] [--repo <repo for the build number>]
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const build = resolve(process.argv[2] ?? resolve(repo, 'build-fw'));
+const args = process.argv.slice(2);
+const repoAt = args.indexOf('--repo');
+const here = fileURLToPath(new URL('../../../', import.meta.url));
+// The build number is the commit count, from the repo the firmware was built in (the Docker build's own copy)
+const repo = repoAt >= 0 ? resolve(args.splice(repoAt, 2)[1]) : here;
+const build = resolve(args[0] ?? resolve(here, 'build-fw'));
 const out = fileURLToPath(new URL('../public/firmware/', import.meta.url));
 const need = ['santroller_fota.uf2', 'santroller_fota_image.bin', 'santroller_layout.json', 'commit.hash'];
 for (const f of need) if (!existsSync(resolve(build, f))) throw new Error(`${resolve(build, f)} is missing: build the firmware first`);

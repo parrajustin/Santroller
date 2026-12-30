@@ -42,14 +42,22 @@ The last step copies `build-fw/santroller_fota.uf2` (bootloader, firmware and ra
 flash layout. `pico_w_compat` is the generic RP2040 build every Three Pieces board (Pi Pico / Pico W, KB2040,
 USK, handwired) uses.
 
-No toolchain? With Docker, `tools/docker/build.sh` does all three steps in a container
-(`tools/docker/Dockerfile`: Ubuntu 24.04 with cmake, ninja, Arm GCC and python):
+No toolchain? With Docker, `tools/docker/build.sh` (Linux, macOS, Git Bash) or `tools\docker\build.ps1`
+(Windows PowerShell) does all three steps in a container (`tools/docker/Dockerfile`: Ubuntu 24.04 with cmake,
+ninja, Arm GCC, python and node). The host needs only Docker. `tools/docker/container-build.sh` copies the
+source into a Docker volume, checks the submodules out there with Linux git (so a Windows checkout's CRLF line
+endings and missing symlinks don't matter), builds there (fast and incremental even on Windows and macOS
+shared folders), and copies `build-fw/` and `public/firmware/` back:
 
 ```bash
 tools/docker/build.sh firmware
 ```
 
-`tools/docker/build.sh tests` runs the firmware's host tests the same way, and `tools/docker/build.sh` does both.
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\docker\build.ps1 firmware
+```
+
+`tests` instead of `firmware` runs the firmware's host tests the same way, and no argument does both.
 
 ### 3. Set up a controller
 
@@ -71,6 +79,25 @@ printf '%s\n' 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1209", TAG+="uaccess"' 'SU
 ```bash
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
+
+### 4. Package it as a Windows app (optional)
+
+```bash
+npm --prefix configurator/web run package:windows
+```
+
+Writes `release/Three Pieces Configurator.exe`: Node, `desktop/launcher.cjs` (a small web server on 127.0.0.1)
+and the built app with its firmware, as a Node single executable application (`scripts/package-desktop.mjs`).
+Double-clicking it serves the app and opens it in Edge or Chrome as an app window (WebHID needs Chromium; Edge
+is on every Windows 10/11 PC). Keep its console window open while using it. Options: `--port <n>`,
+`--no-open`, `--verbose` (log every request).
+
+- Build the firmware first (step 2), or the app can't flash controllers; the packager warns.
+- It builds on Windows with the installed Node, or on Linux and macOS by downloading the same version's official
+  `node.exe` from nodejs.org (checked against its SHASUMS256.txt) into `.cache/`.
+- `npm run package:desktop -- host` builds one for the current OS instead, to test the packaging.
+- It isn't code signed (node.exe's signature is removed, since adding the app would break it), so SmartScreen
+  may warn: More info → Run anyway.
 
 ## What it does
 
