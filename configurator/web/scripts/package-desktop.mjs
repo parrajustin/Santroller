@@ -8,7 +8,13 @@
 // Build the firmware first (tools/docker/build.sh firmware) so the app can flash controllers.
 // When it isn't running on Windows, it downloads the official node.exe of this Node version from nodejs.org
 // (checked against its SHASUMS256.txt) into .cache/, as the embedded app has to match the Node that made it.
+//
+// Log upload: with O2_URL (and O2_HEADERS or O2_USER/O2_TOKEN) in the environment or in .env.local, the executable
+// sends its log to that OpenObserve ingest endpoint (desktop/remote-log.cjs). The destination and its credentials
+// are written into the executable only, never into the repo. Anyone with the executable can read them, so use a
+// credential that can only ingest, and revoke it when done.
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -128,6 +134,24 @@ const manifest = {
   firmware: firmware?.boards ?? null,
   files: {},
 };
+// Where the exe sends its log (see the top of this file)
+const { loadConfig } = createRequire(import.meta.url)('../desktop/remote-log.cjs');
+const remoteLog = loadConfig(web);
+if (remoteLog) {
+  manifest.remoteLog = remoteLog;
+  console.log(`log upload: on, to ${remoteLog.url} (org ${remoteLog.org}, stream ${remoteLog.stream}; headers: ${Object.keys(remoteLog.headers).join(', ') || 'none'})`);
+} else console.log('log upload: off (no O2_URL in the environment or .env.local)');
+// One file for the executable: the launcher with desktop/remote-log.cjs bundled in (SEA can't require local files)
+const { build: esbuild } = await import('esbuild');
+await esbuild({
+  entryPoints: [join(web, 'desktop', 'launcher.cjs')],
+  outfile: join(work, 'launcher.cjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  target: 'node20',
+  logLevel: 'warning',
+});
 files.forEach((file, i) => {
   const url = '/' + relative(dist, file).split(sep).join('/');
   const key = `f${i}`;
@@ -137,7 +161,7 @@ files.forEach((file, i) => {
 writeFileSync(join(work, 'manifest.json'), JSON.stringify(manifest, null, 2));
 assets['manifest.json'] = join(work, 'manifest.json');
 const seaConfig = {
-  main: join(web, 'desktop', 'launcher.cjs'),
+  main: join(work, 'launcher.cjs'),
   output: join(work, 'sea-prep.blob'),
   disableExperimentalSEAWarning: true,
   // Both are tied to the platform that builds the blob, which isn't always the target
@@ -165,6 +189,9 @@ execFileSync(process.execPath, postjectArgs, { stdio: 'inherit' });
 if (target === 'darwin') execFileSync('codesign', ['--sign', '-', out]);
 
 // ---------------------------------------------------------------- 5. done
+// The manifest holds the log upload credentials: keep them in the executable only
+rmSync(join(work, 'manifest.json'), { force: true });
+rmSync(join(work, 'sea-prep.blob'), { force: true });
 step(5, 5, 'Done');
 console.log(`${out}`);
 console.log(`${(statSync(out).size / 1024 / 1024).toFixed(1)} MB, built in ${elapsed()}`);

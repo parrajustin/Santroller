@@ -164,6 +164,11 @@ saves, firmware updates and errors. All of it is also written to `Three Pieces C
 exe, or in `%TEMP%` if that folder isn't writable. The console window shows the log file's path when it
 starts. Send that file with a bug report. `--log debug` gives less detail, and the default is `info`.
 
+If the exe was packaged with a log destination (`O2_URL` in `configurator/web/.env.local`, see *Sending the log
+to support* in [configurator/web/README.md](configurator/web/README.md)), the log is also sent there
+automatically. The console window and the start page show a **support code**: ask the person for it and search
+for that `session` in OpenObserve, with no file to send. `--no-send-logs` turns it off.
+
 **If something goes wrong in the browser version:** open the configurator with `?log=trace` (for example
 http://localhost:5173/?log=trace) to log every USB report, and try again. Then use **Download log** in the
 **Debug log** panel (Backup tab, or the bottom of the start page). The log also shows in the browser console

@@ -424,6 +424,7 @@ function home() {
       isDemo ? null : h('p', { class: 'muted' }, h('a', { href: '?demo' }, 'Try it without a controller')),
     ),
     setupCard(undefined),
+    remoteLogNotice(),
     h('details', { class: 'card' }, h('summary', null, 'Debug log'), debugLogCard()),
   );
 }
@@ -993,6 +994,7 @@ function debugLogCard() {
       h('button', { onclick: async () => { await navigator.clipboard.writeText(logText(header())); setStatus('Log copied', 1); } }, 'Copy'),
       h('button', { onclick: () => { clearLog(); fill(); } }, 'Clear'),
     ),
+    remoteLogNotice(),
     view,
   );
 }
@@ -1018,13 +1020,50 @@ async function connectDesktopLog() {
   try {
     const res = await fetch('/__launcher.json', { cache: 'no-store' });
     if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return;
-    const launcher = (await res.json()) as { launcher?: boolean; logLevel?: Level | null; logFile?: string | null };
-    if (!launcher.launcher) return;
+    const launcher = (await res.json()) as { launcher?: boolean; logSink?: boolean; logLevel?: Level | null; logFile?: string | null; remoteLog?: RemoteLogStatus };
+    if (!launcher.launcher && !launcher.logSink) return;
     if (launcher.logLevel && !new URLSearchParams(location.search).has('log')) setLevel(launcher.logLevel);
     forwardLog('/__log');
-    log.info(`Running in the desktop app: the log also goes to its console window${launcher.logFile ? ` and ${launcher.logFile}` : ''}`);
+    if (launcher.launcher) log.info(`Running in the desktop app: the log also goes to its console window${launcher.logFile ? ` and ${launcher.logFile}` : ''}`);
+    if (launcher.remoteLog?.available) {
+      remoteLog = launcher.remoteLog;
+      log.info(remoteLog.enabled ? `Sending the log to support, session ${remoteLog.session}` : 'Not sending the log to support (turned off)');
+      render();
+    }
   } catch {
-    // not the desktop app (the dev server or a static host)
+    // a static host: no server takes the log
   }
+}
+
+interface RemoteLogStatus {
+  available: boolean;
+  enabled?: boolean;
+  session?: string;
+}
+let remoteLog: RemoteLogStatus | undefined;
+
+async function setRemoteLog(enabled: boolean) {
+  try {
+    const res = await fetch('/__remote-log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    remoteLog = (await res.json()) as RemoteLogStatus;
+    log.info(enabled ? 'Sending the log to support again' : 'Stopped sending the log to support');
+  } catch (e) {
+    log.error(`Could not change log sending: ${errorText(e)}`, errorData(e));
+  }
+  render();
+}
+
+/** The support session code and an on/off switch, while the log goes to support */
+function remoteLogNotice() {
+  if (!remoteLog?.available) return null;
+  return h(
+    'div',
+    { class: 'support-log' },
+    remoteLog.enabled
+      ? h('span', null, 'Your log is sent to support. Support code: ', h('strong', null, remoteLog.session ?? ''), ' (give them this code)')
+      : h('span', null, 'The log is not being sent to support.'),
+    h('button', { class: 'small', onclick: () => void setRemoteLog(!remoteLog?.enabled) }, remoteLog.enabled ? 'Stop sending' : 'Send to support'),
+  );
 }
 render();

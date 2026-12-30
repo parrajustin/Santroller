@@ -3,3 +3,5 @@ dist/
 public/firmware/
 release/
 .cache/
+.env.local
+.env.*.local

@@ -19,16 +19,25 @@
 //   --port <n>         default: the first free one from 5173
 //   --no-open          don't open a browser
 //   --verbose          also log every request
+//   --no-send-logs     don't send the log to support (OpenObserve), even when the exe was packaged with a destination
+//
+// Remote logs (desktop/remote-log.cjs): when packaged with O2_URL set (scripts/package-desktop.mjs), or run with
+// node and O2_URL in the environment or .env.local, everything that goes to the log file is also sent to
+// OpenObserve in batches, tagged with a random session id that the console window and the app show. The user
+// folder and user name are replaced before sending. Sending never blocks the app and gives up after repeated
+// failures.
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { createRemoteLog, handleLogRequest, loadConfig, scrub } = require('./remote-log.cjs');
 
 const args = process.argv.slice(2);
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const verbose = args.includes('--verbose');
 const noOpen = args.includes('--no-open');
+const noSendLogs = args.includes('--no-send-logs');
 const portArg = option('--port') !== undefined ? Number(option('--port')) : undefined;
 const LEVELS = ['trace', 'debug', 'info', 'warn', 'error'];
 const logLevelArg = option('--log');
@@ -75,9 +84,25 @@ function toFile(line) {
 }
 
 function log(message) {
+  consoleOnly(message);
+  if (remote) remote.add({ source: 'server', level: 'info', scope: 'launcher', message });
+  else pendingRemote.push({ source: 'server', level: 'info', scope: 'launcher', message, time: Date.now() });
+}
+
+/** Console and file only: for messages about the log upload itself */
+function consoleOnly(message) {
   const t = ((Date.now() - started) / 1000).toFixed(1).padStart(6);
   console.log(`[${t}s] ${message}`);
   toFile(`${new Date().toISOString()} SERVER ${message}`);
+}
+
+// The uploader is created once the destination is known (from the manifest or the environment); startup lines wait
+let remote;
+let pendingRemote = [];
+function startRemote(config, meta) {
+  remote = createRemoteLog({ config, meta, enabled: !noSendLogs, say: consoleOnly });
+  for (const e of pendingRemote) remote.add(e);
+  pendingRemote = undefined;
 }
 
 // ---------------------------------------------------------------- where the files come from
@@ -95,6 +120,7 @@ let distDir;
 if (packaged) {
   const manifest = JSON.parse(sea.getAsset('manifest.json', 'utf8'));
   assets = new Map(Object.entries(manifest.files));
+  startRemote(manifest.remoteLog, { app: manifest.name, version: manifest.version, os: `${process.platform} ${os.release()}` });
   log(`${manifest.name} ${manifest.version}: ${assets.size} files embedded (built ${manifest.built})`);
   // The firmware was copied in when the exe was packaged; it isn't read from disk
   const boards = Object.values(manifest.firmware || {});
@@ -108,7 +134,13 @@ if (packaged) {
     process.exit(1);
   }
   log(`Serving ${distDir}`);
+  startRemote(loadConfig(path.resolve(__dirname, '..')), { app: 'Configurator (node)', version: 'dev', os: `${process.platform} ${os.release()}` });
 }
+if (!remote.config) log('Log upload: not set up in this build (the log stays on this PC)');
+else if (remote.enabled) {
+  log(`Support session: ${remote.session}. The log is sent to support so problems can be looked into; give them this code. Start with --no-send-logs to turn it off.`);
+  void remote.flush();
+} else log('Log upload is off (--no-send-logs)');
 
 openLogFile(packaged ? assetsName() : 'Configurator');
 if (logFile) log(`Log file: ${logFile}`);
@@ -127,7 +159,6 @@ function assetsName() {
 
 // ---------------------------------------------------------------- the page's log
 const RANK = Object.fromEntries(LEVELS.map((l, i) => [l, i]));
-const MAX_LOG_POST = 1024 * 1024;
 
 function stringify(data) {
   try {
@@ -153,36 +184,6 @@ function pageEntry(e) {
 }
 
 let serverOrigin = '';
-
-function handleLogPost(req, res) {
-  // Only the configurator page itself: another site open in the browser could otherwise post to 127.0.0.1
-  if (req.headers.origin && req.headers.origin !== serverOrigin) {
-    res.writeHead(403).end();
-    return;
-  }
-  let size = 0;
-  const chunks = [];
-  req.on('data', (c) => {
-    size += c.length;
-    if (size > MAX_LOG_POST) {
-      res.writeHead(413).end();
-      req.destroy();
-      return;
-    }
-    chunks.push(c);
-  });
-  req.on('end', () => {
-    if (res.writableEnded) return;
-    try {
-      const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      for (const e of body.entries || []) pageEntry(e);
-      res.writeHead(204).end();
-    } catch (err) {
-      log(`Bad log post: ${err.message}`);
-      res.writeHead(400).end();
-    }
-  });
-}
 
 function readFile(urlPath) {
   if (packaged) {
@@ -221,13 +222,17 @@ const server = http.createServer((req, res) => {
     res.writeHead(400).end('Bad request');
     return;
   }
-  if (urlPath === '/__log' && req.method === 'POST') {
-    handleLogPost(req, res);
-    return;
-  }
+  if (handleLogRequest(req, res, {
+    remote,
+    allowedOrigin: serverOrigin,
+    onEntry: pageEntry,
+    onToggle: (on) => log(on ? `Sending the log to support again (session ${remote.session})` : 'Stopped sending the log to support (it is still written to the log file)'),
+  })) return;
   if (urlPath === '/__launcher.json') {
-    // Tells the page it runs in the desktop app: it then sends its log here
-    const body = JSON.stringify({ launcher: true, logLevel: logLevelArg || null, logFile: logFile || null });
+    // Tells the page it runs in the desktop app: it then sends its log here. While the log goes to support, the
+    // page logs from debug up (unless --log says otherwise) so support gets the detail
+    const pageLevel = logLevelArg || (remote.enabled ? 'debug' : null);
+    const body = JSON.stringify({ launcher: true, logSink: true, logLevel: pageLevel, logFile: logFile ? scrub(logFile) : null, remoteLog: remote.status() });
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body);
     return;
   }
@@ -334,8 +339,16 @@ listen(portArg ?? 5173, 20)
   });
 
 process.on('exit', () => toFile(`${new Date().toISOString()} SERVER stopped`));
-process.on('SIGINT', () => {
+let quitting = false;
+async function quit() {
+  if (quitting) return;
+  quitting = true;
   log('Stopping');
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 1000).unref();
-});
+  server.close();
+  await remote.drain(2000);
+  process.exit(0);
+}
+process.on('SIGINT', () => void quit());
+// Closing the console window on Windows
+process.on('SIGHUP', () => void quit());
+process.on('SIGBREAK', () => void quit());

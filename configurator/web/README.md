@@ -177,6 +177,42 @@ http://localhost:5173/?log=trace
   `"Three Pieces Configurator.exe" --log trace` logs every USB report to both. The log file keeps one previous
   copy (`.log.old`) once it passes 10 MB.
 
+### Sending the log to support (OpenObserve)
+
+The exe and the dev / preview servers can send the log straight to an OpenObserve ingest endpoint, so people
+don't have to find and send the log file (`desktop/remote-log.cjs`).
+
+- **What happens:** each run gets a random **support code** (for example `0BD9532F`). The exe's console window, the
+  start page and the Debug log panel show it. Everything that goes to the log file is sent in batches to
+  `<O2_URL>/api/<O2_ORG>/<O2_STREAM>/_json`, each record tagged with `session` = that code, plus `level`,
+  `scope`, `message`, `data`, `source` (`page` or `server`), `app`, `version` and `os`. In OpenObserve, search the
+  stream for `session='0BD9532F'`. While sending is on, the page logs from debug up.
+- **Privacy:** the user's home folder becomes `%USERPROFILE%` and their user name becomes `<user>` before anything
+  is sent. **Stop sending** (start page or Debug log panel) turns it off for the run, and `--no-send-logs`
+  starts the exe with it off.
+- **Failures:** sending never blocks the app. It retries with backoff, and stops after 8 failures in a row; the
+  log file is unaffected.
+- **Setting the destination:** put it in `configurator/web/.env.local` (gitignored; the environment overrides
+  it):
+
+  ```text
+  O2_URL=https://o2-ingest.example.com
+  O2_ORG=default
+  O2_STREAM=configurator
+  O2_HEADERS=CF-Access-Client-Id=<id>,CF-Access-Client-Secret=<secret>
+  ```
+
+  `O2_HEADERS` takes extra request headers in the `Name=value,Name=value` form (here a Cloudflare Access service
+  token). For an OpenObserve instance without a gateway, use `O2_USER` and `O2_TOKEN` (basic auth) instead.
+  Without `O2_URL`, nothing is sent.
+- **The exe:** `npm run package:windows` embeds the destination and its credentials in the exe, and prints
+  whether log upload is on. Never in the repo: only in the exe. **Anyone with the exe can extract them**, so use a
+  credential that can only ingest, and revoke it when you stop handing that exe out.
+- **The web version:** `npm run dev` and `npm run preview` send it through the Vite server (it prints
+  `[log upload] on: session ...`). A static build (`npm run build`, served from a plain web host) can't: browsers
+  have to post to the gateway themselves, and Cloudflare Access refuses their CORS preflight. To support that,
+  the Access application must let OPTIONS requests through and the endpoint must send CORS headers.
+
 ## Tests
 
 ```bash

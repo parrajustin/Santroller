@@ -614,3 +614,7 @@ main:has(.live-layout) {
 .step-dialog::backdrop { background: #0006; }
 .step-dialog h3 { margin-top: 0; }
 .step-dialog .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+
+/* log upload notice with the support code */
+.support-log { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.8rem; margin: 0.5rem 0; border: 1px solid var(--border, #8884); border-radius: 8px; font-size: 0.9rem; }
+.support-log strong { font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
