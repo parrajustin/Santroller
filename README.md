@@ -3,6 +3,46 @@ The Santroller platform provides the ability to program micro controllers that e
 
 Documentation can be found at https://santroller.tangentmc.net/
 
+## Quick start
+
+Run these from the repo root.
+
+**Try the web configurator** (Chrome or Edge). It is branded as the Three Pieces Configurator.
+
+```bash
+npm --prefix configurator/web install && npm --prefix configurator/web run dev
+```
+
+Open http://localhost:5173/?demo to try it with a simulated controller, or http://localhost:5173 to
+connect a real one.
+
+**Build the firmware** and bundle it into the configurator, using Docker (no local toolchain needed):
+
+```bash
+tools/docker/build.sh firmware
+```
+
+**Run the firmware's host tests** in Docker:
+
+```bash
+tools/docker/build.sh tests
+```
+
+**Rebuild the old Three Pieces Configurator** (v10.5.17) from source with its branding:
+
+```bash
+configurator/three-pieces/build.sh
+```
+
+More detail:
+
+- [configurator/web/README.md](configurator/web/README.md): the web configurator. Covers setting up a
+  controller as a product, Erase and Configure, firmware updates, the editor, Linux udev rules, and
+  building without Docker.
+- [configurator/three-pieces/README.md](configurator/three-pieces/README.md): what the old binary is,
+  and editing its branding.
+- [tests/host/README.md](tests/host/README.md): the firmware's host tests.
+
 ## Firmware update integrity
 
 OTA images include a 256-byte trailer: 224 zero bytes followed by the SHA-256 digest of
