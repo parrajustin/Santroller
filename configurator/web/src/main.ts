@@ -11,7 +11,7 @@ import { DEFAULT_BT_NAME, DEFAULT_MANUFACTURER, DEFAULT_USB_NAME, MAX_NAME_BYTES
 import { Config, root } from './proto';
 import { addConfigToUf2, type FirmwareLayout } from './uf2-config';
 import { LEVELS, captureGlobalErrors, clearLog, errorData, errorText, formatEntry, forwardLog, getEntries, getLevel, logText, logger, onLog, setLevel, type Level } from './log';
-import { controllerList, describeHid, quickTest, type ControllerEntry } from './ui/controller-cards';
+import { controllerList, describeHid, nameBadge, nameDisplay, nameTagPill, quickTest, type ControllerEntry } from './ui/controller-cards';
 import { card, field, h, region } from './ui/dom';
 import { createDefault, messageForm } from './ui/schema-form';
 import { liveView } from './ui/live-view';
@@ -566,8 +566,9 @@ function controllerView() {
   return h(
     'div',
     { class: 'stack' },
-    card(
-      currentName(),
+    h('section', { class: 'card' },
+      // The name's colour / number tag as a badge and pill, matching the home page's card for this controller
+      h('div', { class: 'controller-head' }, nameBadge(currentName(), 'small'), h('h2', { title: currentName() }, nameDisplay(currentName()).base), nameTagPill(currentName())),
       s.seller ? h('p', { class: 'muted' }, `Configured by ${s.seller.name}`) : null,
       h('dl', { class: 'facts' },
         h('dt', null, 'USB name'), h('dd', null, eff.usb.join(' / ')),

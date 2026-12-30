@@ -2,6 +2,7 @@
 // controller's card (every binding as a chip that lights up as you press it, without opening the Live view).
 import type { ConfigObject } from '../config-codec';
 import { outputLabel, type Legend } from '../labels';
+import { NAME_COLORS, splitNameTag } from '../names';
 import { h } from './dom';
 import type { LiveState } from './live-view';
 
@@ -33,8 +34,58 @@ function initials(name: string): string {
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
 }
 
+/** Dark text on light swatches (White, Yellow, Silver, Gold), light text on the rest */
+function textOn(swatch: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(swatch.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? '#111' : '#fff';
+}
+
+/**
+ * How a controller looks on its card, from its name's colour / number tag ("Polybar Micro - USK - Red 2"): the
+ * name without the tag, a badge in the tag's colour showing its number (or the name's initials), and the tag's
+ * label. Untagged names keep the plain badge.
+ */
+export function nameDisplay(name: string): { base: string; badge: string; label?: string; swatch?: string; text?: string } {
+  const tag = splitNameTag(name);
+  const swatch = tag.color ? NAME_COLORS.find((c) => c.name === tag.color)?.swatch : undefined;
+  const label = [tag.color, tag.number].filter((x) => x !== undefined).join(' ') || undefined;
+  return {
+    base: tag.base,
+    badge: tag.number !== undefined ? String(tag.number) : initials(tag.base),
+    label,
+    swatch,
+    text: swatch ? textOn(swatch) : undefined,
+  };
+}
+
+/** The coloured badge for a name */
+export function nameBadge(name: string, size: 'large' | 'small' = 'large'): HTMLElement {
+  const d = nameDisplay(name);
+  // A number with no colour gets a plain badge, so it isn't mistaken for the Blue tag next to the accent colour
+  const kind = d.swatch ? ' tagged' : d.label ? ' numbered' : '';
+  return h('span', { class: `controller-badge ${size}${kind}`, 'aria-hidden': 'true', style: d.swatch ? `background:${d.swatch};color:${d.text}` : undefined }, d.badge);
+}
+
+/** The tag as a pill ("Red 2"), or nothing for an untagged name */
+export function nameTagPill(name: string): HTMLElement | null {
+  const d = nameDisplay(name);
+  if (!d.label) return null;
+  return h('span', { class: 'name-tag-pill', title: `Name tag: ${d.label}` }, d.swatch ? h('span', { class: 'swatch', style: `background:${d.swatch}` }) : null, d.label);
+}
+
+/** Identical controllers together, then in tag order (colour as listed in NAME_COLORS, then number) */
+export function sortEntries<T extends { name: string }>(entries: T[]): T[] {
+  const colourIndex = (c?: string) => (c ? NAME_COLORS.findIndex((x) => x.name === c) : -1);
+  return [...entries].sort((a, b) => {
+    const ta = splitNameTag(a.name);
+    const tb = splitNameTag(b.name);
+    return ta.base.localeCompare(tb.base) || colourIndex(ta.color) - colourIndex(tb.color) || (ta.number ?? 0) - (tb.number ?? 0);
+  });
+}
+
 export function controllerList(opts: ControllerListOptions): HTMLElement {
-  const { entries, busy } = opts;
+  const { busy } = opts;
+  const entries = sortEntries(opts.entries);
   const body = entries.length
     ? h(
         'div',
@@ -43,10 +94,10 @@ export function controllerList(opts: ControllerListOptions): HTMLElement {
           h(
             'div',
             { class: 'controller-card' },
-            h('span', { class: 'controller-badge', 'aria-hidden': 'true' }, initials(e.name)),
-            h('div', { class: 'controller-text' }, h('strong', null, e.name), h('span', { class: 'muted' }, e.detail)),
+            nameBadge(e.name),
+            h('div', { class: 'controller-text' }, h('span', { class: 'controller-name' }, h('strong', { title: e.name }, nameDisplay(e.name).base), nameTagPill(e.name)), h('span', { class: 'muted' }, e.detail)),
             h('span', { class: 'controller-state' }, h('span', { class: 'dot' }), 'Plugged in'),
-            h('button', { class: 'primary small', disabled: busy, onclick: e.open }, 'Open'),
+            h('button', { class: 'primary small', disabled: busy, 'aria-label': `Open ${e.name}`, onclick: e.open }, 'Open'),
           ),
         ),
       )
